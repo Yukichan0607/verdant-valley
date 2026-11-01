@@ -1,0 +1,12 @@
+{
+  "name": "verdant-valley-game",
+  "version": "1.0.0",
+  "description": "Verdant Valley (翠綠之谷) — Roll-and-Write Strategy Board Game",
+  "scripts": {
+    "test": "node test_game_engine.js && node verify_paper_gameplay.js",
+    "simulate": "node play_100_games.js"
+  },
+  "keywords": ["board-game", "roll-and-write", "print-and-play", "verdant-valley"],
+  "author": "",
+  "license": "MIT"
+}

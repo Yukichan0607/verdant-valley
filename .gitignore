@@ -1,0 +1,10 @@
+.vercel
+node_modules
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+test_file.json
+test_scratch.json
+
+.vercel

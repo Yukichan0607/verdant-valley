@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verdant Valley — A Roll-and-Write Board Game</title>
+  <style>
+    :root {
+      --bg-cream: #fbf9f4;
+      --card-bg: #ffffff;
+      --text-dark: #2c3e2d;
+      --text-muted: #6b7c6c;
+      --border-color: #d8decb;
+      
+      --c-forest: #2e7d32;
+      --c-forest-bg: #e8f5e9;
+      --c-river: #0288d1;
+      --c-river-bg: #e1f5fe;
+      --c-meadow: #d81b60;
+      --c-meadow-bg: #fce4ec;
+      --c-mountain: #6d4c41;
+      --c-mountain-bg: #efebe9;
+
+      --gold: #f59e0b;
+      --accent: #3b7a57;
+      --shadow: 0 4px 14px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      font-size: 2rem;
+      background: #e8f5e9;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid #c8e6c9;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #1b4d2e;
+      letter-spacing: -0.5px;
+    }
+
+    .tagline {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: white;
+      color: var(--text-dark);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f0f4eb;
+      border-color: #bccbb5;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(59, 122, 87, 0.3);
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: #2e6044;
+    }
+
+    /* Main Container */
+    .game-container {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .game-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Column: Board & Controls */
+    .play-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Turn Bar */
+    .turn-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eef4e8;
+      border: 1px solid #d4e4cc;
+      border-radius: 10px;
+      padding: 10px 16px;
+    }
+
+    .turn-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      color: #2e6044;
+    }
+
+    .round-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd9c3;
+    }
+
+    .dot.filled {
+      background: #2e7d32;
+    }
+
+    .dot.current {
+      background: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4);
+      transform: scale(1.15);
+    }
+
+    /* Dice Section */
+    .dice-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      background: #fafaf5;
+      border: 1px dashed #ced9be;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .dice-display {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .die-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .die-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .die {
+      width: 58px;
+      height: 58px;
+      background: white;
+      border: 2px solid #333;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 6px;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .die.rolling {
+      animation: diceShake 0.45s ease;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.1); }
+      40% { transform: rotate(14deg) scale(1.1); }
+      60% { transform: rotate(-8deg) scale(1.05); }
+      80% { transform: rotate(6deg) scale(1.05); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .pip {
+      width: 9px;
+      height: 9px;
+      background: #222;
+      border-radius: 50%;
+      align-self: center;
+      justify-self: center;
+      display: none;
+    }
+
+    /* Pip Positions for 1-6 */
+    .die[data-val="1"] .p5 { display: block; }
+    .die[data-val="2"] .p1, .die[data-val="2"] .p9 { display: block; }
+    .die[data-val="3"] .p1, .die[data-val="3"] .p5, .die[data-val="3"] .p9 { display: block; }
+    .die[data-val="4"] .p1, .die[data-val="4"] .p3, .die[data-val="4"] .p7, .die[data-val="4"] .p9 { display: block; }
+    .die[data-val="5"] .p1, .die[data-val="5"] .p3, .die[data-val="5"] .p5, .die[data-val="5"] .p7, .die[data-val="5"] .p9 { display: block; }
+    .die[data-val="6"] .p1, .die[data-val="6"] .p3, .die[data-val="6"] .p4, .die[data-val="6"] .p6, .die[data-val="6"] .p7, .die[data-val="6"] .p9 { display: block; }
+
+    /* Choices Cards */
+    .options-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .options-container {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .option-card {
+      flex: 1;
+      max-width: 240px;
+      background: white;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .option-card:hover {
+      border-color: var(--accent);
+      background: #f7faf5;
+      transform: translateY(-2px);
+    }
+
+    .option-card.selected {
+      border-color: var(--accent);
+      background: #eef6ed;
+      box-shadow: 0 0 0 3px rgba(59, 122, 87, 0.25);
+    }
+
+    .option-card .badge-icon {
+      font-size: 1.8rem;
+    }
+
+    .option-card .option-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .option-card .option-biome {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .option-card .option-elev {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Grid Area */
+    .board-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 24px repeat(5, 72px);
+      grid-template-rows: 24px repeat(5, 72px);
+      gap: 6px;
+      user-select: none;
+    }
+
+    .grid-header-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .board-cell {
+      width: 72px;
+      height: 72px;
+      background: white;
+      border: 2px solid #d3dcc8;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: not-allowed;
+      transition: all 0.15s ease;
+    }
+
+    .board-cell.valid-target {
+      cursor: pointer;
+      border-color: #81c784;
+      background: #f4faf2;
+    }
+
+    .board-cell.valid-target:hover {
+      background: #c8e6c9;
+      border-color: #2e7d32;
+      transform: scale(1.04);
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.25);
+      z-index: 2;
+    }
+
+    /* Ghost Preview on hover */
+    .board-cell.valid-target:hover::after {
+      content: attr(data-preview-icon);
+      font-size: 1.8rem;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .board-cell.highlight-category {
+      box-shadow: 0 0 0 4px var(--gold) !important;
+      transform: scale(1.05);
+      z-index: 3;
+    }
+
+    .board-cell.hint-target {
+      border-color: var(--gold) !important;
+      animation: pulseGold 1.2s infinite alternate;
+    }
+
+    @keyframes pulseGold {
+      0% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3); }
+      100% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.6); }
+    }
+
+    .board-cell.filled {
+      cursor: default;
+      border-width: 2px;
+    }
+
+    .board-cell.filled.Forest {
+      background: var(--c-forest-bg);
+      border-color: #a5d6a7;
+    }
+    .board-cell.filled.River {
+      background: var(--c-river-bg);
+      border-color: #90caf9;
+    }
+    .board-cell.filled.Meadow {
+      background: var(--c-meadow-bg);
+      border-color: #f48fb1;
+    }
+    .board-cell.filled.Mountain {
+      background: var(--c-mountain-bg);
+      border-color: #bcaaa4;
+    }
+
+    .cell-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .cell-elev {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #333;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .cell-round {
+      position: absolute;
+      bottom: 2px;
+      left: 4px;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #777;
+    }
+
+    /* Right Column: Scorecard & Assistant */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .scorecard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .scorecard-header h2 {
+      font-size: 1.25rem;
+      color: #1b4d2e;
+    }
+
+    .grand-total {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #1b4d2e;
+    }
+
+    .score-breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .score-breakdown-table tr {
+      border-bottom: 1px solid #f0f2eb;
+    }
+
+    .score-breakdown-table td {
+      padding: 8px 4px;
+    }
+
+    .category-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .category-subtext {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-left: 22px;
+    }
+
+    .category-points {
+      text-align: right;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* Rank Badge */
+    .rank-box {
+      margin-top: 14px;
+      background: #fbfbf8;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .rank-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .rank-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #2e6044;
+      margin-top: 2px;
+    }
+
+    /* Rules Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      max-width: 600px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .modal-content h2 {
+      color: #1b4d2e;
+      margin-bottom: 12px;
+    }
+
+    .rule-card {
+      background: #fafaf5;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .rule-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-card p {
+      font-size: 0.85rem;
+      color: #444;
+      line-height: 1.4;
+    }
+
+    /* Floating notification / message banner */
+    .action-message {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #3b5249;
+      background: #e9efe7;
+      padding: 6px 14px;
+      border-radius: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🌱</div>
+      <div>
+        <h1 id="appTitle">Verdant Valley</h1>
+        <div class="tagline" id="appTagline">Roll-and-Write Strategy Game (16 Rounds)</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="print_sheet.html" target="_blank" id="btnPrintSheet" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1.5px solid #1b4d2e; background: #eef6ed; color: #1b4d2e; font-weight: 700; font-size: 0.9rem;">🖨️ 列印實體紙</a>
+      <a href="manual.html" target="_blank" id="btnManualLink" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: white; color: var(--text-dark); font-weight: 600; font-size: 0.9rem;">📖 說明書 (Manual)</a>
+      <button id="btnLang" style="font-weight: 700; color: #1b4d2e; border-color: #a5d6a7;">🌐 繁體中文</button>
+      <button id="btnRules">ℹ️ 快速規則</button>
+      <button id="btnHint">💡 AI Hint</button>
+      <button id="btnUndo" disabled>↩ Undo Move</button>
+      <button id="btnRestart">🔄 Restart</button>
+    </div>
+  </header>
+
+  <div class="game-container">
+    <!-- Left Column: Board & Controls -->
+    <div class="play-area">
+      <!-- Turn Bar -->
+      <div class="turn-bar">
+        <div class="turn-info">
+          <span id="roundNumber">Round 1 / 16</span>
+        </div>
+        <div class="round-dots" id="roundDots"></div>
+        <div class="action-message" id="statusMessage">Roll the dice to begin!</div>
+      </div>
+
+      <!-- Dice & Choice Section -->
+      <div class="card dice-section">
+        <div class="dice-display">
+          <div class="die-wrapper">
+            <span class="die-label" id="dieLabelA">Die A</span>
+            <div class="die" id="dieA" data-val="1">
+              <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+              <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+              <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+            </div>
+          </div>
+
+          <button id="btnRoll" class="btn-primary" style="padding: 12px 24px; font-size: 1.05rem;">
+            🎲 Roll Dice
+          </button>
+
+          <div class="die-wrapper">
+            <span class="die-label" id="dieLabelB">Die B</span>
+            <div class="die" id="dieB" data-val="1">
+              <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+              <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+              <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="options-title" id="optionsTitle">Select your Biome & Elevation Assignment</div>
+        <div class="options-container" id="optionsContainer">
+          <div class="option-card" id="optCardA">
+            <span class="badge-icon" id="optIconA">🌲</span>
+            <div class="option-details">
+              <span class="option-biome" id="optBiomeA">Forest</span>
+              <span class="option-elev" id="optElevA">Elevation 5</span>
+            </div>
+          </div>
+          <div class="option-card" id="optCardB">
+            <span class="badge-icon" id="optIconB">🌸</span>
+            <div class="option-details">
+              <span class="option-biome" id="optBiomeB">Meadow</span>
+              <span class="option-elev" id="optElevB">Elevation 2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5x5 Map Grid -->
+      <div class="card board-wrapper">
+        <div class="grid-container" id="gridBoard">
+          <!-- Coordinates & 25 cells populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Scorecard -->
+    <div class="sidebar">
+      <div class="card">
+        <div class="scorecard-header">
+          <h2 id="scorecardHeading">Live Scorecard</h2>
+          <div class="grand-total" id="scoreTotal">0</div>
+        </div>
+
+        <table class="score-breakdown-table">
+          <tbody>
+            <tr class="score-row" data-biome="Forest">
+              <td>
+                <div class="category-title" id="forestTitleEl">🌲 Forest Clusters</div>
+                <div class="category-subtext" id="forestSubtext">Groups of 2/3/4+ (4 / 8 / 13+ pts)</div>
+              </td>
+              <td class="category-points" id="scoreForest">0</td>
+            </tr>
+            <tr class="score-row" data-biome="River">
+              <td>
+                <div class="category-title" id="riverTitleEl">💧 River Networks</div>
+                <div class="category-subtext" id="riverSubtext">+2 if linked, +2 per flora neighbor</div>
+              </td>
+              <td class="category-points" id="scoreRiver">0</td>
+            </tr>
+            <tr class="score-row" data-biome="Meadow">
+              <td>
+                <div class="category-title" id="meadowTitleEl">🌸 Meadow Variety</div>
+                <div class="category-subtext" id="meadowSubtext">+3 per unique adjacent biome</div>
+              </td>
+              <td class="category-points" id="scoreMeadow">0</td>
+            </tr>
+            <tr class="score-row" data-biome="Mountain">
+              <td>
+                <div class="category-title" id="mountainTitleEl">⛰️ Mountain Peaks</div>
+                <div class="category-subtext" id="mountainSubtext">Elevation + 4 lonely peak bonus (5+)</div>
+              </td>
+              <td class="category-points" id="scoreMountain">0</td>
+            </tr>
+            <tr class="score-row" data-category="Harmony">
+              <td>
+                <div class="category-title" id="harmonyTitleEl">📐 Valley Harmony</div>
+                <div class="category-subtext" id="harmonySubtext">+4 pts per filled row / column</div>
+              </td>
+              <td class="category-points" id="scoreHarmony">0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="rank-box">
+          <div class="rank-label" id="rankLabelEl">Current Valley Standing</div>
+          <div class="rank-title" id="rankTitle">Novice Sprout 🌱</div>
+        </div>
+      </div>
+
+      <div class="card" style="font-size: 0.84rem; color: #555; line-height: 1.5;" id="strategyCard">
+        <h3 style="font-size: 0.95rem; color: #1b4d2e; margin-bottom: 6px;" id="strategyHeading">Quick Strategy Tips</h3>
+        <p id="tip1">• <strong>Round 1:</strong> You may place anywhere. A central plot leaves more adjacent options!</p>
+        <p style="margin-top: 4px;" id="tip2">• <strong>Adjacency:</strong> Every placement from Round 2 onward must touch an existing tile.</p>
+        <p style="margin-top: 4px;" id="tip3">• <strong>Rivers + Flora:</strong> Rivers flourish when bordering Forests and Meadows.</p>
+        <p style="margin-top: 4px;" id="tip4">• <strong>Lonely Mountains:</strong> Place high-elevation mountains away from other mountains for the +4 peak bonus!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-overlay" id="rulesModal">
+    <div class="modal-content">
+      <h2 id="rulesTitleEl">📖 How to Play Verdant Valley</h2>
+      <p style="margin-bottom: 14px; font-size: 0.9rem; color: #555;" id="rulesIntroEl">
+        You are planning an uncharted valley landscape over 16 seasons. Roll two dice, assign one to a Biome and one to its Elevation, and expand your territory!
+      </p>
+
+      <div class="rule-card">
+        <h3 id="rule1TitleEl">🎲 1. Dice Allocation</h3>
+        <p id="rule1TextEl">Each turn you roll two dice. Choose which die is the <strong>Biome</strong> and which is the <strong>Elevation</strong> (1–6):<br>
+        • <strong>1 or 2:</strong> 🌲 Forest<br>
+        • <strong>3 or 4:</strong> 💧 River<br>
+        • <strong>5:</strong> 🌸 Meadow<br>
+        • <strong>6:</strong> ⛰️ Mountain</p>
+      </div>
+
+      <div class="rule-card">
+        <h3 id="rule2TitleEl">📍 2. Placement Rules</h3>
+        <p id="rule2TextEl">• <strong>Turn 1:</strong> Place in any of the 25 plots.<br>
+        • <strong>Turns 2–16:</strong> Must place in an empty plot directly adjacent (Up, Down, Left, Right) to any previously filled plot.<br>
+        • After 16 rounds, exactly 9 plots will remain untouched wilderness.</p>
+      </div>
+
+      <div class="rule-card">
+        <h3 id="rule3TitleEl">🏆 3. Scoring Breakdown</h3>
+        <p id="rule3TextEl">• <strong>🌲 Forest:</strong> Group contiguous trees together! 2 Forests = 4 pts; 3 Forests = 8 pts; 4 Forests = 13 pts (+3 for each additional).<br>
+        • <strong>💧 River:</strong> Scores 2 pts if touching another River tile, PLUS 2 bonus pts for each neighboring Forest or Meadow.<br>
+        • <strong>🌸 Meadow:</strong> Biodiversity bonus! Scores 3 pts for each unique neighboring biome type (Forest, River, Mountain).<br>
+        • <strong>⛰️ Mountain:</strong> Scores its elevation number directly (1–6). If elevation is 5 or 6 and it has NO adjacent mountains, score +4 Lonely Peak bonus.<br>
+        • <strong>📐 Harmony:</strong> Score 4 bonus pts for every completely filled row or column (5 tiles in a line).</p>
+      </div>
+
+      <div class="rule-card">
+        <h3 id="rule4TitleEl">🎖️ Ranks</h3>
+        <p id="rule4TextEl">• Under 65 pts: Novice Sprout 🌱<br>
+        • 65–79 pts: Valley Caretaker 🌿<br>
+        • 80–94 pts: Master Landscape Architect 🌲<br>
+        • 95–109 pts: Grand Naturalist 🏆<br>
+        • 110+ pts: Legendary Guardian of the Valley 👑</p>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+        <a href="manual.html" target="_blank" style="font-size: 0.9rem; color: var(--accent); font-weight: 700; text-decoration: underline;">📖 查看完整官方說明書與圖解 (Official Rulebook)</a>
+        <button id="btnCloseRules" class="btn-primary">Got it, let's play!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End Game Celebration Modal -->
+  <div class="modal-overlay" id="endGameModal">
+    <div class="modal-content" style="text-align: center; max-width: 500px;">
+      <div style="font-size: 3.5rem; margin-bottom: 8px;">🎉</div>
+      <h2 style="font-size: 1.8rem; color: #1b4d2e; margin-bottom: 4px;" id="endTitleEl">Expedition Completed!</h2>
+      <p style="color: #666; font-size: 0.95rem; margin-bottom: 16px;" id="endSubtitleEl">All 16 seasons have passed and your valley thrives.</p>
+
+      <div style="background: #eef6ed; border: 2px solid #cce4ca; border-radius: 12px; padding: 18px; margin-bottom: 18px;">
+        <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: #2e6044; letter-spacing: 0.5px;" id="finalScoreLabelEl">Final Valley Score</div>
+        <div style="font-size: 3.2rem; font-weight: 900; color: #1b4d2e; line-height: 1.1;" id="modalFinalScore">0</div>
+        <div style="font-size: 1.25rem; font-weight: 800; color: var(--accent); margin-top: 6px;" id="modalFinalRank">Novice Sprout 🌱</div>
+      </div>
+
+      <div id="modalScoreSummary" style="background: #fafaf5; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; margin-bottom: 20px; font-size: 0.9rem; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <!-- Filled by JS -->
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button id="btnPlayAgain" class="btn-primary" style="padding: 10px 20px; font-size: 1rem;">🌱 Play New Expedition</button>
+        <button id="btnCloseEndModal">Close & Inspect Valley</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Audio synthesizer using Web Audio API
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playRoll() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < 4; i++) {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140 + Math.random() * 80, now + i * 0.08);
+          gain.gain.setValueAtTime(0.2, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.06);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.06);
+        }
+      }
+      playPlace() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+      playUndo() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+      playFanfare() {
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.12;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        });
+      }
+    }
+
+    const sound = new SoundFX();
+
+    // Game Constants & Mapping
+    const GRID_SIZE = 5;
+    const MAX_ROUNDS = 16;
+
+    // Internationalization (i18n)
+    const TRANSLATIONS = {
+      en: {
+        appTitle: "Verdant Valley",
+        appTagline: "Roll-and-Write Strategy Game (16 Rounds)",
+        btnPrintSheet: "🖨️ Print Game Sheets",
+        btnLang: "🌐 繁體中文",
+        btnRules: "📖 Rules & Scoring",
+        btnHint: "💡 AI Hint",
+        btnUndo: "↩ Undo Move",
+        btnRestart: "🔄 Restart",
+        roundLabel: (r, max) => `Round ${r} / ${max}`,
+        statusInitial: "Roll the dice to begin!",
+        statusRolled: "Choose an option and click an adjacent highlighted plot!",
+        statusNextRound: "Roll the dice for the next season!",
+        statusUndone: "Move undone. Choose your placement!",
+        statusFinished: (score, rank) => `🎉 Game Finished! Final Score: ${score} pts (${rank})`,
+        statusHint: (opt, r, c) => `💡 AI suggests Option ${opt} at Row ${r}, Col ${c}!`,
+        dieA: "Die A",
+        dieB: "Die B",
+        btnRoll: "🎲 Roll Dice",
+        optionsTitle: "Select your Biome & Elevation Assignment",
+        elevationLabel: (e) => `Elevation ${e}`,
+        biome_Forest: "Forest",
+        biome_River: "River",
+        biome_Meadow: "Meadow",
+        biome_Mountain: "Mountain",
+        scorecardHeading: "Live Scorecard",
+        forestTitle: "🌲 Forest Clusters",
+        forestSubtext: "Groups of 2/3/4+ (4 / 8 / 13+ pts)",
+        riverTitle: "💧 River Networks",
+        riverSubtext: "+2 linked, +2 downhill flow, +2 per flora neighbor",
+        meadowTitle: "🌸 Meadow Variety",
+        meadowSubtext: "+3 per unique adjacent biome",
+        mountainTitle: "⛰️ Mountain Peaks",
+        mountainSubtext: "Elevation + 4 lonely peak bonus (5+)",
+        harmonyTitle: "📐 Valley Harmony",
+        harmonySubtext: "+4 pts per filled row / column",
+        rankLabel: "Current Valley Standing",
+        rank_novice: "Novice Sprout 🌱",
+        rank_caretaker: "Valley Caretaker 🌿",
+        rank_architect: "Master Architect 🌲",
+        rank_naturalist: "Grand Naturalist 🏆",
+        rank_guardian: "Legendary Guardian 👑",
+        strategyHeading: "Quick Strategy Tips",
+        tip1: "• <strong>Round 1:</strong> You may place anywhere. A central plot leaves more adjacent options!",
+        tip2: "• <strong>Adjacency:</strong> Every placement from Round 2 onward must touch an existing tile.",
+        tip3: "• <strong>Rivers + Flora:</strong> Rivers flourish when bordering Forests and Meadows.",
+        tip4: "• <strong>Lonely Mountains:</strong> Place high-elevation mountains away from other mountains for the +4 peak bonus!",
+        rulesTitle: "📖 How to Play Verdant Valley",
+        rulesIntro: "You are planning an uncharted valley landscape over 16 seasons. Roll two dice, assign one to a Biome and one to its Elevation, and expand your territory!",
+        rule1Title: "🎲 1. Dice Allocation",
+        rule1Text: "Each turn you roll two dice. Choose which die is the <strong>Biome</strong> and which is the <strong>Elevation</strong> (1–6):<br>• <strong>1 or 2:</strong> 🌲 Forest<br>• <strong>3 or 4:</strong> 💧 River<br>• <strong>5:</strong> 🌸 Meadow<br>• <strong>6:</strong> ⛰️ Mountain",
+        rule2Title: "📍 2. Placement Rules",
+        rule2Text: "• <strong>Turn 1:</strong> Place in any of the 25 plots.<br>• <strong>Turns 2–16:</strong> Must place in an empty plot directly adjacent (Up, Down, Left, Right) to any previously filled plot.<br>• After 16 rounds, exactly 9 plots will remain untouched wilderness.",
+        rule3Title: "🏆 3. Scoring Breakdown",
+        rule3Text: "• <strong>🌲 Forest:</strong> Group contiguous trees together! 2 Forests = 4 pts; 3 Forests = 8 pts; 4 Forests = 13 pts (+3 for each additional).<br>• <strong>💧 River:</strong> Scores 2 pts if linked, +2 pts for downhill flow (touches a mountain or higher river), PLUS 2 pts per adjacent Forest or Meadow.<br>• <strong>🌸 Meadow:</strong> Biodiversity bonus! Scores 3 pts for each unique neighboring biome type (Forest, River, Mountain).<br>• <strong>⛰️ Mountain:</strong> Scores its elevation number directly (1–6). If elevation is 5 or 6 and it has NO adjacent mountains, score +4 Lonely Peak bonus.<br>• <strong>📐 Harmony:</strong> Score 4 bonus pts for every completely filled row or column (5 tiles in a line).",
+        rule4Title: "🎖️ Ranks",
+        rule4Text: "• Under 65 pts: Novice Sprout 🌱<br>• 65–79 pts: Valley Caretaker 🌿<br>• 80–94 pts: Master Landscape Architect 🌲<br>• 95–109 pts: Grand Naturalist 🏆<br>• 110+ pts: Legendary Guardian of the Valley 👑",
+        btnCloseRules: "Got it, let's play!",
+        endTitle: "Expedition Completed!",
+        endSubtitle: "All 16 seasons have passed and your valley thrives.",
+        finalScoreLabel: "Final Valley Score",
+        btnPlayAgain: "🌱 Play New Expedition",
+        btnCloseEndModal: "Close & Inspect Valley",
+        confirmRestart: "Are you sure you want to restart the valley?",
+        alertHint: "Please roll the dice first to get an AI hint!",
+        forestSummary: (pts) => `🌲 Forests: <strong>${pts} pts</strong>`,
+        riverSummary: (pts) => `💧 Rivers: <strong>${pts} pts</strong>`,
+        meadowSummary: (pts) => `🌸 Meadows: <strong>${pts} pts</strong>`,
+        mountainSummary: (pts) => `⛰️ Mountains: <strong>${pts} pts</strong>`,
+        harmonySummary: (pts) => `📐 Harmony (Lines): <strong>${pts} pts</strong>`
+      },
+      zh: {
+        appTitle: "翠綠之谷",
+        appTagline: "自然拓荒擲寫桌遊（共 16 季）",
+        btnPrintSheet: "🖨️ 列印實體紙本",
+        btnLang: "🌐 English",
+        btnRules: "📖 規則與計分說明",
+        btnHint: "💡 AI 建議提示",
+        btnUndo: "↩ 復原上一步",
+        btnRestart: "🔄 重新開始",
+        roundLabel: (r, max) => `第 ${r} / ${max} 季`,
+        statusInitial: "擲骰子以開啟拓荒！",
+        statusRolled: "選擇一項配置，並點擊相鄰的高亮地塊！",
+        statusNextRound: "擲骰子進入下一季！",
+        statusUndone: "已復原上一步，請重新選擇配置與位置！",
+        statusFinished: (score, rank) => `🎉 拓荒圓滿完成！最終得分：${score} 分（${rank}）`,
+        statusHint: (opt, r, c) => `💡 AI 建議選擇配置 ${opt}，放置於第 ${r} 列、第 ${c} 行！`,
+        dieA: "骰子 A",
+        dieB: "骰子 B",
+        btnRoll: "🎲 擲骰子",
+        optionsTitle: "選擇地貌與海拔組合",
+        elevationLabel: (e) => `海拔 ${e}`,
+        biome_Forest: "森林",
+        biome_River: "河流",
+        biome_Meadow: "草甸",
+        biome_Mountain: "山巒",
+        scorecardHeading: "即時計分板",
+        forestTitle: "🌲 森林聚落",
+        forestSubtext: "相連 2/3/4+ 格（得 4 / 8 / 13+ 分）",
+        riverTitle: "💧 河流網絡",
+        riverSubtext: "相連 +2 分，順流 +2 分，相鄰林草每格 +2 分",
+        meadowTitle: "🌸 生態多樣草甸",
+        meadowSubtext: "每相鄰 1 種不同地貌類型得 3 分",
+        mountainTitle: "⛰️ 山巒巔峰",
+        mountainSubtext: "得海拔分數；5-6 級無相鄰山巒得獨峰 +4 分",
+        harmonyTitle: "📐 山谷和諧獎勵",
+        harmonySubtext: "完全填滿任一行或任一列，每條 +4 分",
+        rankLabel: "當前山谷評級",
+        rank_novice: "初生幼芽 🌱",
+        rank_caretaker: "山谷守護者 🌿",
+        rank_architect: "大師級景觀師 🌲",
+        rank_naturalist: "傳奇自然學者 🏆",
+        rank_guardian: "山谷守護神 👑",
+        strategyHeading: "快速拓荒提示",
+        tip1: "• <strong>第 1 季：</strong> 可自由放置於 25 格任一處。佔據中心能為後續拓展保留更多相鄰位置！",
+        tip2: "• <strong>相鄰規則：</strong> 從第 2 季開始，新地塊必須與至少一個已有地塊上下左右相鄰。",
+        tip3: "• <strong>河流滋養：</strong> 河流鄰接森林與草甸能獲得大量滋養加分。",
+        tip4: "• <strong>孤立高峰：</strong> 將 5-6 級高山單獨放置（周圍無其他山巒），可獲得 +4 分獨峰獎勵！",
+        rulesTitle: "📖 翠綠之谷 遊戲規則與計分",
+        rulesIntro: "在 16 個季節中規劃未知的山谷景觀。每輪擲出兩顆骰子，分別指定為「地貌」與「海拔」，逐步拓荒你的自然領地！",
+        rule1Title: "🎲 1. 骰子分配",
+        rule1Text: "每輪擲兩顆骰子。自由決定哪一顆是<strong>地貌</strong>、哪一顆是<strong>海拔</strong>（1–6）：<br>• <strong>1 或 2：</strong> 🌲 森林<br>• <strong>3 或 4：</strong> 💧 河流<br>• <strong>5：</strong> 🌸 草甸<br>• <strong>6：</strong> ⛰️ 山巒",
+        rule2Title: "📍 2. 放置規則",
+        rule2Text: "• <strong>第 1 季：</strong> 可放置於 25 格任一處。<br>• <strong>第 2–16 季：</strong> 必須放置於與已有地塊上下左右正交相鄰的空格中。<br>• 16 季結束後，將留下 9 格未開發的原生荒野。",
+        rule3Title: "🏆 3. 計分方式",
+        rule3Text: "• <strong>🌲 森林：</strong> 連成群落！相連 2 格 = 4 分；3 格 = 8 分；4 格 = 13 分（之後每多一格 +3 分）。<br>• <strong>💧 河流：</strong> 與其他河流相連得 2 分；順流而下（四鄰有山巒或更高海拔河流）得 +2 分；四周每有一格森林或草甸額外 +2 分。<br>• <strong>🌸 草甸：</strong> 生態多樣性！四周每有一種不同地貌類型（森林、河流、山巒）得 3 分。<br>• <strong>⛰️ 山巒：</strong> 直接得該格海拔分數（1–6）。若海拔為 5 或 6 且四周無其他山巒，額外得 +4 分獨峰獎勵。<br>• <strong>📐 山谷和諧：</strong> 每完全填滿一行或一列（滿 5 格），每條獲得 +4 分加分。",
+        rule4Title: "🎖️ 評級標準",
+        rule4Text: "• 65 分以下：初生幼芽 🌱<br>• 65–79 分：山谷守護者 🌿<br>• 80–94 分：大師級景觀師 🌲<br>• 95–109 分：傳奇自然學者 🏆<br>• 110 分以上：山谷守護神 👑",
+        btnCloseRules: "明白了，開始遊玩！",
+        endTitle: "山谷拓荒圓滿完成！",
+        endSubtitle: "16 個季節皆已度過，你的山谷生機盎然！",
+        finalScoreLabel: "最終山谷總分",
+        btnPlayAgain: "🌱 開啟全新探索",
+        btnCloseEndModal: "關閉並檢視山谷地貌",
+        confirmRestart: "確定要重新開始拓荒山谷嗎？",
+        alertHint: "請先擲骰子，才能為你計算 AI 建議！",
+        forestSummary: (pts) => `🌲 森林聚落：<strong>${pts} 分</strong>`,
+        riverSummary: (pts) => `💧 河流網絡：<strong>${pts} 分</strong>`,
+        meadowSummary: (pts) => `🌸 生態草甸：<strong>${pts} 分</strong>`,
+        mountainSummary: (pts) => `⛰️ 山巒巔峰：<strong>${pts} 分</strong>`,
+        harmonySummary: (pts) => `📐 山谷和諧（連線）：<strong>${pts} 分</strong>`
+      }
+    };
+
+    let currentLang = 'zh'; // Default to Traditional Chinese as requested!
+    try {
+      const savedLang = localStorage.getItem('vv_lang');
+      if (savedLang && (savedLang === 'en' || savedLang === 'zh')) {
+        currentLang = savedLang;
+      }
+    } catch(e) {}
+
+    function t(key, ...args) {
+      const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+      const val = dict[key];
+      if (typeof val === 'function') return val(...args);
+      return val || key;
+    }
+
+    const BIOME_MAP = {
+      1: { name: 'Forest', icon: '🌲', color: 'var(--c-forest)' },
+      2: { name: 'Forest', icon: '🌲', color: 'var(--c-forest)' },
+      3: { name: 'River', icon: '💧', color: 'var(--c-river)' },
+      4: { name: 'River', icon: '💧', color: 'var(--c-river)' },
+      5: { name: 'Meadow', icon: '🌸', color: 'var(--c-meadow)' },
+      6: { name: 'Mountain', icon: '⛰️', color: 'var(--c-mountain)' },
+    };
+
+    // State
+    let round = 1;
+    let dieValA = 1;
+    let dieValB = 1;
+    let hasRolled = false;
+    let selectedOptionIndex = 0; // 0 for Option A, 1 for Option B
+    let grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
+    let history = []; // array of { r, c, biome, elevation, round, dieA, dieB, optionIndex }
+    let gameEnded = false;
+
+    // Elements
+    const btnPrintSheet = document.getElementById('btnPrintSheet');
+    const btnLang = document.getElementById('btnLang');
+    const appTitle = document.getElementById('appTitle');
+    const appTagline = document.getElementById('appTagline');
+    const gridBoard = document.getElementById('gridBoard');
+    const roundNumber = document.getElementById('roundNumber');
+    const roundDots = document.getElementById('roundDots');
+    const statusMessage = document.getElementById('statusMessage');
+    const dieLabelA = document.getElementById('dieLabelA');
+    const dieLabelB = document.getElementById('dieLabelB');
+    const dieAEl = document.getElementById('dieA');
+    const dieBEl = document.getElementById('dieB');
+    const btnRoll = document.getElementById('btnRoll');
+    const btnUndo = document.getElementById('btnUndo');
+    const btnHint = document.getElementById('btnHint');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnRules = document.getElementById('btnRules');
+    const btnCloseRules = document.getElementById('btnCloseRules');
+    const rulesModal = document.getElementById('rulesModal');
+
+    const optionsTitle = document.getElementById('optionsTitle');
+    const optCardA = document.getElementById('optCardA');
+    const optCardB = document.getElementById('optCardB');
+    const optIconA = document.getElementById('optIconA');
+    const optIconB = document.getElementById('optIconB');
+    const optBiomeA = document.getElementById('optBiomeA');
+    const optBiomeB = document.getElementById('optBiomeB');
+    const optElevA = document.getElementById('optElevA');
+    const optElevB = document.getElementById('optElevB');
+
+    const scorecardHeading = document.getElementById('scorecardHeading');
+    const scoreTotal = document.getElementById('scoreTotal');
+    const forestTitleEl = document.getElementById('forestTitleEl');
+    const forestSubtext = document.getElementById('forestSubtext');
+    const scoreForest = document.getElementById('scoreForest');
+    const riverTitleEl = document.getElementById('riverTitleEl');
+    const riverSubtext = document.getElementById('riverSubtext');
+    const scoreRiver = document.getElementById('scoreRiver');
+    const meadowTitleEl = document.getElementById('meadowTitleEl');
+    const meadowSubtext = document.getElementById('meadowSubtext');
+    const scoreMeadow = document.getElementById('scoreMeadow');
+    const mountainTitleEl = document.getElementById('mountainTitleEl');
+    const mountainSubtext = document.getElementById('mountainSubtext');
+    const scoreMountain = document.getElementById('scoreMountain');
+    const harmonyTitleEl = document.getElementById('harmonyTitleEl');
+    const harmonySubtext = document.getElementById('harmonySubtext');
+    const scoreHarmony = document.getElementById('scoreHarmony');
+    const rankLabelEl = document.getElementById('rankLabelEl');
+    const rankTitle = document.getElementById('rankTitle');
+
+    const strategyHeading = document.getElementById('strategyHeading');
+    const tip1 = document.getElementById('tip1');
+    const tip2 = document.getElementById('tip2');
+    const tip3 = document.getElementById('tip3');
+    const tip4 = document.getElementById('tip4');
+
+    const rulesTitleEl = document.getElementById('rulesTitleEl');
+    const rulesIntroEl = document.getElementById('rulesIntroEl');
+    const rule1TitleEl = document.getElementById('rule1TitleEl');
+    const rule1TextEl = document.getElementById('rule1TextEl');
+    const rule2TitleEl = document.getElementById('rule2TitleEl');
+    const rule2TextEl = document.getElementById('rule2TextEl');
+    const rule3TitleEl = document.getElementById('rule3TitleEl');
+    const rule3TextEl = document.getElementById('rule3TextEl');
+    const rule4TitleEl = document.getElementById('rule4TitleEl');
+    const rule4TextEl = document.getElementById('rule4TextEl');
+
+    const endGameModal = document.getElementById('endGameModal');
+    const endTitleEl = document.getElementById('endTitleEl');
+    const endSubtitleEl = document.getElementById('endSubtitleEl');
+    const finalScoreLabelEl = document.getElementById('finalScoreLabelEl');
+    const modalFinalScore = document.getElementById('modalFinalScore');
+    const modalFinalRank = document.getElementById('modalFinalRank');
+    const modalScoreSummary = document.getElementById('modalScoreSummary');
+    const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnCloseEndModal = document.getElementById('btnCloseEndModal');
+
+    function applyLanguage() {
+      if (btnPrintSheet) btnPrintSheet.innerText = t('btnPrintSheet');
+      if (btnLang) btnLang.innerText = t('btnLang');
+      if (appTitle) appTitle.innerText = t('appTitle');
+      if (appTagline) appTagline.innerText = t('appTagline');
+      if (btnRules) btnRules.innerText = t('btnRules');
+      if (btnHint) btnHint.innerText = t('btnHint');
+      if (btnUndo) btnUndo.innerText = t('btnUndo');
+      if (btnRestart) btnRestart.innerText = t('btnRestart');
+
+      if (dieLabelA) dieLabelA.innerText = t('dieA');
+      if (dieLabelB) dieLabelB.innerText = t('dieB');
+      if (btnRoll) btnRoll.innerText = t('btnRoll');
+      if (optionsTitle) optionsTitle.innerText = t('optionsTitle');
+
+      if (scorecardHeading) scorecardHeading.innerText = t('scorecardHeading');
+      if (forestTitleEl) forestTitleEl.innerText = t('forestTitle');
+      if (forestSubtext) forestSubtext.innerText = t('forestSubtext');
+      if (riverTitleEl) riverTitleEl.innerText = t('riverTitle');
+      if (riverSubtext) riverSubtext.innerText = t('riverSubtext');
+      if (meadowTitleEl) meadowTitleEl.innerText = t('meadowTitle');
+      if (meadowSubtext) meadowSubtext.innerText = t('meadowSubtext');
+      if (mountainTitleEl) mountainTitleEl.innerText = t('mountainTitle');
+      if (mountainSubtext) mountainSubtext.innerText = t('mountainSubtext');
+      if (harmonyTitleEl) harmonyTitleEl.innerText = t('harmonyTitle');
+      if (harmonySubtext) harmonySubtext.innerText = t('harmonySubtext');
+      if (rankLabelEl) rankLabelEl.innerText = t('rankLabel');
+
+      if (strategyHeading) strategyHeading.innerText = t('strategyHeading');
+      if (tip1) tip1.innerHTML = t('tip1');
+      if (tip2) tip2.innerHTML = t('tip2');
+      if (tip3) tip3.innerHTML = t('tip3');
+      if (tip4) tip4.innerHTML = t('tip4');
+
+      if (rulesTitleEl) rulesTitleEl.innerText = t('rulesTitle');
+      if (rulesIntroEl) rulesIntroEl.innerText = t('rulesIntro');
+      if (rule1TitleEl) rule1TitleEl.innerText = t('rule1Title');
+      if (rule1TextEl) rule1TextEl.innerHTML = t('rule1Text');
+      if (rule2TitleEl) rule2TitleEl.innerText = t('rule2Title');
+      if (rule2TextEl) rule2TextEl.innerHTML = t('rule2Text');
+      if (rule3TitleEl) rule3TitleEl.innerText = t('rule3Title');
+      if (rule3TextEl) rule3TextEl.innerHTML = t('rule3Text');
+      if (rule4TitleEl) rule4TitleEl.innerText = t('rule4Title');
+      if (rule4TextEl) rule4TextEl.innerHTML = t('rule4Text');
+      if (btnCloseRules) btnCloseRules.innerText = t('btnCloseRules');
+
+      if (endTitleEl) endTitleEl.innerText = t('endTitle');
+      if (endSubtitleEl) endSubtitleEl.innerText = t('endSubtitle');
+      if (finalScoreLabelEl) finalScoreLabelEl.innerText = t('finalScoreLabel');
+      if (btnPlayAgain) btnPlayAgain.innerText = t('btnPlayAgain');
+      if (btnCloseEndModal) btnCloseEndModal.innerText = t('btnCloseEndModal');
+
+      // Refresh dynamic displays
+      updateTurnDisplay();
+      updateOptionCards();
+      updateScores();
+      if (!hasRolled && history.length === 0) {
+        statusMessage.innerText = t('statusInitial');
+      } else if (!hasRolled) {
+        statusMessage.innerText = t('statusNextRound');
+      } else {
+        statusMessage.innerText = t('statusRolled');
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      try { localStorage.setItem('vv_lang', currentLang); } catch(e) {}
+      applyLanguage();
+    }
+    if (btnLang) btnLang.addEventListener('click', toggleLanguage);
+
+    // Initialize Grid UI
+    function initGridUI() {
+      gridBoard.innerHTML = '';
+
+      // Top corner empty
+      const emptyCorner = document.createElement('div');
+      emptyCorner.className = 'grid-header-cell';
+      gridBoard.appendChild(emptyCorner);
+
+      // Col headers (A-E)
+      const cols = ['A', 'B', 'C', 'D', 'E'];
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const header = document.createElement('div');
+        header.className = 'grid-header-cell';
+        header.innerText = cols[c];
+        gridBoard.appendChild(header);
+      }
+
+      // Rows
+      for (let r = 0; r < GRID_SIZE; r++) {
+        // Row number header
+        const rowHeader = document.createElement('div');
+        rowHeader.className = 'grid-header-cell';
+        rowHeader.innerText = (r + 1).toString();
+        gridBoard.appendChild(rowHeader);
+
+        // Cells
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'board-cell';
+          cell.id = `cell-${r}-${c}`;
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.addEventListener('click', () => handleCellClick(r, c));
+          gridBoard.appendChild(cell);
+        }
+      }
+
+      // Init round dots
+      roundDots.innerHTML = '';
+      for (let i = 1; i <= MAX_ROUNDS; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 1 ? ' current' : '');
+        dot.id = `dot-${i}`;
+        roundDots.appendChild(dot);
+      }
+    }
+
+    // Neighbors helper
+    function getNeighbors(r, c) {
+      const neighbors = [];
+      const deltas = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (const [dr, dc] of deltas) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+          neighbors.push([nr, nc]);
+        }
+      }
+      return neighbors;
+    }
+
+    // Get list of valid spots
+    function getValidSpots() {
+      if (history.length === 0) {
+        // Any empty spot
+        const spots = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!grid[r][c]) spots.push([r, c]);
+          }
+        }
+        return spots;
+      }
+
+      const validSet = new Set();
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c]) {
+            for (const [nr, nc] of getNeighbors(r, c)) {
+              if (!grid[nr][nc]) {
+                validSet.add(`${nr},${nc}`);
+              }
+            }
+          }
+        }
+      }
+
+      return Array.from(validSet).map(s => s.split(',').map(Number));
+    }
+
+    // Update Valid Cell Highlights
+    function updateGridHighlights() {
+      const opts = getOptions();
+      const chosen = opts[selectedOptionIndex];
+
+      document.querySelectorAll('.board-cell').forEach(cell => {
+        cell.classList.remove('valid-target', 'hint-target');
+        cell.removeAttribute('data-preview-icon');
+      });
+
+      if (!hasRolled || gameEnded) return;
+
+      const validSpots = getValidSpots();
+      for (const [r, c] of validSpots) {
+        const cellEl = document.getElementById(`cell-${r}-${c}`);
+        if (cellEl) {
+          cellEl.classList.add('valid-target');
+          cellEl.setAttribute('data-preview-icon', `${chosen.icon} ${chosen.elevation}`);
+        }
+      }
+    }
+
+    // Roll Dice
+    function rollDice() {
+      if (gameEnded) return;
+      sound.playRoll();
+
+      dieAEl.classList.add('rolling');
+      dieBEl.classList.add('rolling');
+      btnRoll.disabled = true;
+
+      setTimeout(() => {
+        dieValA = Math.floor(Math.random() * 6) + 1;
+        dieValB = Math.floor(Math.random() * 6) + 1;
+
+        dieAEl.dataset.val = dieValA;
+        dieBEl.dataset.val = dieValB;
+        dieAEl.classList.remove('rolling');
+        dieBEl.classList.remove('rolling');
+
+        hasRolled = true;
+        updateOptionCards();
+        selectOption(0);
+        updateGridHighlights();
+
+        statusMessage.innerText = t('statusRolled');
+      }, 400);
+    }
+
+    // Get Current Options based on Dice
+    function getOptions() {
+      const bA = BIOME_MAP[dieValA];
+      const bB = BIOME_MAP[dieValB];
+
+      return [
+        { biome: bA.name, icon: bA.icon, elevation: dieValB },
+        { biome: bB.name, icon: bB.icon, elevation: dieValA }
+      ];
+    }
+
+    function updateOptionCards() {
+      const opts = getOptions();
+      optIconA.innerText = opts[0].icon;
+      optBiomeA.innerText = t(`biome_${opts[0].biome}`);
+      optElevA.innerText = t('elevationLabel', opts[0].elevation);
+
+      optIconB.innerText = opts[1].icon;
+      optBiomeB.innerText = t(`biome_${opts[1].biome}`);
+      optElevB.innerText = t('elevationLabel', opts[1].elevation);
+    }
+
+    function selectOption(index) {
+      selectedOptionIndex = index;
+      optCardA.classList.toggle('selected', index === 0);
+      optCardB.classList.toggle('selected', index === 1);
+      updateGridHighlights();
+    }
+
+    optCardA.addEventListener('click', () => selectOption(0));
+    optCardB.addEventListener('click', () => selectOption(1));
+
+    // Handle Cell Click
+    function handleCellClick(r, c) {
+      if (!hasRolled || gameEnded) return;
+      if (grid[r][c] !== null) return;
+
+      const validSpots = getValidSpots();
+      const isValid = validSpots.some(([vr, vc]) => vr === r && vc === c);
+      if (!isValid) return;
+
+      const opts = getOptions();
+      const chosen = opts[selectedOptionIndex];
+
+      // Place
+      grid[r][c] = { biome: chosen.biome, elevation: chosen.elevation };
+      history.push({
+        r, c,
+        biome: chosen.biome,
+        elevation: chosen.elevation,
+        round,
+        dieValA,
+        dieValB,
+        selectedOptionIndex
+      });
+
+      sound.playPlace();
+
+      // Render cell
+      renderCell(r, c);
+
+      // Check scoring
+      updateScores();
+
+      // Next turn or game over
+      hasRolled = false;
+      btnUndo.disabled = false;
+
+      if (round >= MAX_ROUNDS) {
+        endGame();
+      } else {
+        round++;
+        updateTurnDisplay();
+        btnRoll.disabled = false;
+        statusMessage.innerText = t('statusNextRound');
+        updateGridHighlights();
+      }
+    }
+
+    function renderCell(r, c) {
+      const cellEl = document.getElementById(`cell-${r}-${c}`);
+      const data = grid[r][c];
+      if (!data) {
+        cellEl.className = 'board-cell';
+        cellEl.innerHTML = '';
+        return;
+      }
+
+      const icon = data.biome === 'Forest' ? '🌲' : data.biome === 'River' ? '💧' : data.biome === 'Meadow' ? '🌸' : '⛰️';
+      cellEl.className = `board-cell filled ${data.biome}`;
+      cellEl.innerHTML = `
+        <span class="cell-elev">${data.elevation}</span>
+        <span class="cell-icon">${icon}</span>
+        <span class="cell-round">R${history.find(h => h.r === r && h.c === c)?.round || ''}</span>
+      `;
+    }
+
+    function updateTurnDisplay() {
+      roundNumber.innerText = t('roundLabel', round, MAX_ROUNDS);
+      for (let i = 1; i <= MAX_ROUNDS; i++) {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i < round) {
+          dot.className = 'dot filled';
+        } else if (i === round) {
+          dot.className = 'dot current';
+        } else {
+          dot.className = 'dot';
+        }
+      }
+    }
+
+    // Scoring Engine
+    function calculateScore() {
+      const breakdown = {
+        forest: 0,
+        river: 0,
+        meadow: 0,
+        mountain: 0,
+        harmony: 0,
+        total: 0
+      };
+
+      // 1. Forest Clusters (BFS)
+      const visited = new Set();
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c]?.biome === 'Forest' && !visited.has(`${r},${c}`)) {
+            let size = 0;
+            const q = [[r, c]];
+            visited.add(`${r},${c}`);
+            while (q.length > 0) {
+              const [currR, currC] = q.shift();
+              size++;
+              for (const [nr, nc] of getNeighbors(currR, currC)) {
+                if (grid[nr][nc]?.biome === 'Forest' && !visited.has(`${nr},${nc}`)) {
+                  visited.add(`${nr},${nc}`);
+                  q.push([nr, nc]);
+                }
+              }
+            }
+            if (size === 2) breakdown.forest += 4;
+            else if (size === 3) breakdown.forest += 8;
+            else if (size >= 4) breakdown.forest += 13 + (size - 4) * 3;
+          }
+        }
+      }
+
+      // 2. River Networks
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = grid[r][c];
+          if (cell?.biome === 'River') {
+            let hasRiver = false;
+            let floraNeighbors = 0;
+            let hasDownhillFlow = false;
+            for (const [nr, nc] of getNeighbors(r, c)) {
+              const n = grid[nr][nc];
+              if (n) {
+                if (n.biome === 'River') {
+                  hasRiver = true;
+                  if (n.elevation > cell.elevation) hasDownhillFlow = true;
+                } else if (n.biome === 'Mountain') {
+                  hasDownhillFlow = true;
+                } else if (n.biome === 'Forest' || n.biome === 'Meadow') {
+                  floraNeighbors++;
+                }
+              }
+            }
+            let tileScore = 0;
+            if (hasRiver) tileScore += 2;
+            if (hasDownhillFlow) tileScore += 2;
+            tileScore += (floraNeighbors * 2);
+            breakdown.river += tileScore;
+          }
+        }
+      }
+
+      // 3. Meadow Variety
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = grid[r][c];
+          if (cell?.biome === 'Meadow') {
+            const types = new Set();
+            for (const [nr, nc] of getNeighbors(r, c)) {
+              const n = grid[nr][nc];
+              if (n && n.biome !== 'Meadow') {
+                types.add(n.biome);
+              }
+            }
+            breakdown.meadow += types.size * 3;
+          }
+        }
+      }
+
+      // 4. Mountain Peaks
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = grid[r][c];
+          if (cell?.biome === 'Mountain') {
+            let pts = cell.elevation;
+            const hasAdjacentMountain = getNeighbors(r, c).some(([nr, nc]) => grid[nr][nc]?.biome === 'Mountain');
+            if (!hasAdjacentMountain && cell.elevation >= 5) {
+              pts += 4;
+            }
+            breakdown.mountain += pts;
+          }
+        }
+      }
+
+      // 5. Harmony (Filled rows & columns)
+      for (let r = 0; r < GRID_SIZE; r++) {
+        if (grid[r].every(c => c !== null)) breakdown.harmony += 4;
+      }
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let colFilled = true;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (grid[r][c] === null) { colFilled = false; break; }
+        }
+        if (colFilled) breakdown.harmony += 4;
+      }
+
+      breakdown.total = breakdown.forest + breakdown.river + breakdown.meadow + breakdown.mountain + breakdown.harmony;
+      return breakdown;
+    }
+
+    function getRank(total) {
+      if (total >= 110) return t('rank_guardian');
+      if (total >= 95) return t('rank_naturalist');
+      if (total >= 80) return t('rank_architect');
+      if (total >= 65) return t('rank_caretaker');
+      return t('rank_novice');
+    }
+
+    function updateScores() {
+      const b = calculateScore();
+      scoreForest.innerText = b.forest;
+      scoreRiver.innerText = b.river;
+      scoreMeadow.innerText = b.meadow;
+      scoreMountain.innerText = b.mountain;
+      scoreHarmony.innerText = b.harmony;
+      scoreTotal.innerText = b.total;
+      rankTitle.innerText = getRank(b.total);
+    }
+
+    // Undo Last Move
+    function undoMove() {
+      if (history.length === 0 || gameEnded) return;
+      const last = history.pop();
+      grid[last.r][last.c] = null;
+      renderCell(last.r, last.c);
+
+      round = last.round;
+      dieValA = last.dieValA;
+      dieValB = last.dieValB;
+      dieAEl.dataset.val = dieValA;
+      dieBEl.dataset.val = dieValB;
+      hasRolled = true;
+
+      updateTurnDisplay();
+      updateOptionCards();
+      selectOption(last.selectedOptionIndex);
+      updateGridHighlights();
+      updateScores();
+      sound.playUndo();
+
+      btnRoll.disabled = true;
+      btnUndo.disabled = history.length === 0;
+      statusMessage.innerText = t('statusUndone');
+    }
+
+    // AI Hint / Suggestion
+    function showHint() {
+      if (!hasRolled || gameEnded) {
+        alert(t('alertHint'));
+        return;
+      }
+
+      const validSpots = getValidSpots();
+      const opts = getOptions();
+
+      let bestVal = -9999;
+      let bestMove = null;
+
+      for (let optIdx = 0; optIdx < opts.length; optIdx++) {
+        const { biome, elevation } = opts[optIdx];
+        for (const [r, c] of validSpots) {
+          // Temporarily simulate
+          grid[r][c] = { biome, elevation };
+          const sc = calculateScore().total;
+          
+          const distToCenter = Math.abs(r - 2) + Math.abs(c - 2);
+          let score = sc * 10 - distToCenter;
+          if (biome === 'Mountain' && elevation >= 5) score += 5;
+
+          if (score > bestVal) {
+            bestVal = score;
+            bestMove = { r, c, optIdx };
+          }
+          grid[r][c] = null;
+        }
+      }
+
+      if (bestMove) {
+        selectOption(bestMove.optIdx);
+        document.querySelectorAll('.board-cell').forEach(c => c.classList.remove('hint-target'));
+        const targetCell = document.getElementById(`cell-${bestMove.r}-${bestMove.c}`);
+        if (targetCell) {
+          targetCell.classList.add('hint-target');
+          statusMessage.innerText = t('statusHint', bestMove.optIdx === 0 ? 'A' : 'B', bestMove.r + 1, ['A','B','C','D','E'][bestMove.c]);
+        }
+      }
+    }
+
+    // End Game
+    function endGame() {
+      gameEnded = true;
+      sound.playFanfare();
+      const breakdown = calculateScore();
+      const rank = getRank(breakdown.total);
+      btnRoll.disabled = true;
+      statusMessage.innerText = t('statusFinished', breakdown.total, rank);
+      updateGridHighlights();
+
+      // Populate end modal
+      modalFinalScore.innerText = breakdown.total;
+      modalFinalRank.innerText = rank;
+      modalScoreSummary.innerHTML = `
+        <div>${t('forestSummary', breakdown.forest)}</div>
+        <div>${t('riverSummary', breakdown.river)}</div>
+        <div>${t('meadowSummary', breakdown.meadow)}</div>
+        <div>${t('mountainSummary', breakdown.mountain)}</div>
+        <div style="grid-column: span 2; border-top: 1px dashed #ccc; padding-top: 6px;">${t('harmonySummary', breakdown.harmony)}</div>
+      `;
+
+      setTimeout(() => {
+        endGameModal.classList.add('open');
+      }, 400);
+    }
+
+    // Category row hover highlight
+    document.querySelectorAll('.score-row').forEach(row => {
+      row.addEventListener('mouseenter', () => {
+        const biome = row.dataset.biome;
+        const cat = row.dataset.category;
+        document.querySelectorAll('.board-cell').forEach(cell => {
+          if (biome && cell.classList.contains(biome)) {
+            cell.classList.add('highlight-category');
+          } else if (cat === 'Harmony') {
+            // Check completed rows/cols
+            const r = parseInt(cell.dataset.r);
+            const c = parseInt(cell.dataset.c);
+            if (!isNaN(r) && !isNaN(c)) {
+              const rowFull = grid[r].every(x => x !== null);
+              const colFull = grid.every(rowX => rowX[c] !== null);
+              if (rowFull || colFull) cell.classList.add('highlight-category');
+            }
+          }
+        });
+      });
+      row.addEventListener('mouseleave', () => {
+        document.querySelectorAll('.board-cell').forEach(cell => cell.classList.remove('highlight-category'));
+      });
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (rulesModal.classList.contains('open') || endGameModal.classList.contains('open')) return;
+      if (e.code === 'Space' || e.key === 'r' || e.key === 'R') {
+        if (!hasRolled && !btnRoll.disabled) {
+          e.preventDefault();
+          rollDice();
+        }
+      } else if (e.key === '1') {
+        if (hasRolled) selectOption(0);
+      } else if (e.key === '2') {
+        if (hasRolled) selectOption(1);
+      } else if (e.key === 'z' || e.key === 'Z') {
+        if (!btnUndo.disabled) undoMove();
+      } else if (e.key === 'h' || e.key === 'H') {
+        if (!btnHint.disabled) showHint();
+      }
+    });
+
+    // End modal events
+    btnPlayAgain.addEventListener('click', () => {
+      endGameModal.classList.remove('open');
+      restartGame();
+    });
+    btnCloseEndModal.addEventListener('click', () => {
+      endGameModal.classList.remove('open');
+    });
+    endGameModal.addEventListener('click', (e) => {
+      if (e.target === endGameModal) endGameModal.classList.remove('open');
+    });
+
+    // Restart
+    function restartGame() {
+      if (history.length > 0 && !confirm(t('confirmRestart'))) return;
+      round = 1;
+      dieValA = 1;
+      dieValB = 1;
+      hasRolled = false;
+      gameEnded = false;
+      history = [];
+      grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
+
+      initGridUI();
+      dieAEl.dataset.val = 1;
+      dieBEl.dataset.val = 1;
+      btnRoll.disabled = false;
+      btnUndo.disabled = true;
+      statusMessage.innerText = t('statusInitial');
+      updateOptionCards();
+      selectOption(0);
+      updateScores();
+      updateGridHighlights();
+    }
+
+    // Event Listeners
+    btnRoll.addEventListener('click', rollDice);
+    btnUndo.addEventListener('click', undoMove);
+    btnHint.addEventListener('click', showHint);
+    btnRestart.addEventListener('click', restartGame);
+    btnRules.addEventListener('click', () => rulesModal.classList.add('open'));
+    btnCloseRules.addEventListener('click', () => rulesModal.classList.remove('open'));
+    rulesModal.addEventListener('click', (e) => {
+      if (e.target === rulesModal) rulesModal.classList.remove('open');
+    });
+
+    // Start
+    initGridUI();
+    applyLanguage();
+    selectOption(0);
+  </script>
+</body>
+</html>

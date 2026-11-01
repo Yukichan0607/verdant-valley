@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>翠綠之谷 Verdant Valley — 完整遊戲說明書與規則手冊 (Rulebook)</title>
+  <style>
+    :root {
+      --primary: #1b4d2e;
+      --primary-light: #eef5ee;
+      --secondary: #3b7a57;
+      --border: #333333;
+      --border-light: #cde0d2;
+      --text: #222222;
+      --text-muted: #555555;
+      --bg: #f9fbf8;
+      --card-bg: #ffffff;
+      
+      --c-forest: #2e7d32;
+      --c-forest-bg: #e8f5e9;
+      --c-river: #0288d1;
+      --c-river-bg: #e1f5fe;
+      --c-meadow: #d81b60;
+      --c-meadow-bg: #fce4ec;
+      --c-mountain: #6d4c41;
+      --c-mountain-bg: #efebe9;
+      --gold: #d97706;
+
+      --f-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--f-sans);
+    }
+
+    body {
+      background: #eef2ec;
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    /* Screen Navigation Bar */
+    .screen-nav {
+      max-width: 860px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      padding: 12px 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      border: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: #133821; }
+    .btn-outline { background: white; color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+
+    /* Manual Book Container */
+    .manual-container {
+      max-width: 860px;
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.08);
+      border: 1px solid var(--border-light);
+      padding: 40px 48px;
+    }
+
+    @media (max-width: 650px) {
+      .manual-container { padding: 24px 18px; }
+      .screen-nav { flex-direction: column; gap: 12px; }
+    }
+
+    /* Printable Page Styles */
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm;
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .screen-nav { display: none !important; }
+      .manual-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      .page-break { page-break-before: always; break-before: always; }
+    }
+
+    /* Header & Story */
+    .manual-header {
+      text-align: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 20px;
+      margin-bottom: 26px;
+    }
+
+    .manual-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid #b8d4bf;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .header-sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .flavor-story {
+      background: var(--bg);
+      border-left: 4px solid var(--secondary);
+      padding: 12px 18px;
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      color: #3b4e3e;
+      margin-bottom: 28px;
+      font-size: 0.92rem;
+    }
+
+    /* Spec Badges Bar */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 550px) {
+      .specs-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .spec-card {
+      background: #fafbfa;
+      border: 1px solid #e1ebe2;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .spec-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .spec-val {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      border-left: 5px solid var(--primary);
+      padding-left: 10px;
+      margin-top: 32px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      color: #2b3e30;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    p, li {
+      font-size: 0.92rem;
+      color: #333333;
+      line-height: 1.65;
+    }
+
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 14px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Illustrated Callout Cards */
+    .feature-card {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0 18px 0;
+      background: #ffffff;
+    }
+
+    .feature-card.forest { border-left: 6px solid var(--c-forest); background: #fbfdfb; }
+    .feature-card.river { border-left: 6px solid var(--c-river); background: #f9fdff; }
+    .feature-card.meadow { border-left: 6px solid var(--c-meadow); background: #fffafb; }
+    .feature-card.mountain { border-left: 6px solid var(--c-mountain); background: #fdfbfb; }
+    .feature-card.harmony { border-left: 6px solid var(--gold); background: #fffefb; }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .formula-tag {
+      font-family: monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #edf2eb;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #1b4d2e;
+    }
+
+    /* Mini Grid Visual Diagrams */
+    .diagram-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-grid {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 26px);
+      grid-template-rows: repeat(3, 26px);
+      gap: 3px;
+      background: #eef2ec;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid #d4ded4;
+    }
+
+    .mini-cell {
+      background: white;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1px solid #ccd6cb;
+    }
+
+    .mini-cell.f { background: var(--c-forest-bg); border-color: #81c784; color: var(--c-forest); }
+    .mini-cell.r { background: var(--c-river-bg); border-color: #90caf9; color: var(--c-river); }
+    .mini-cell.m { background: var(--c-meadow-bg); border-color: #f48fb1; color: var(--c-meadow); }
+    .mini-cell.p { background: var(--c-mountain-bg); border-color: #bcaaa4; color: var(--c-mountain); }
+
+    .diagram-desc {
+      font-size: 0.85rem;
+      color: #555;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Table Styles */
+    .manual-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px 0;
+      font-size: 0.88rem;
+    }
+
+    .manual-table th {
+      background: var(--primary-light);
+      color: var(--primary);
+      text-align: left;
+      padding: 8px 12px;
+      border: 1px solid #c9dccb;
+      font-weight: 800;
+    }
+
+    .manual-table td {
+      padding: 8px 12px;
+      border: 1px solid #e2ece3;
+    }
+
+    .manual-table tr:nth-child(even) td {
+      background: #fafbfa;
+    }
+
+    /* FAQ accordion boxes */
+    .faq-item {
+      background: #fbfbf9;
+      border: 1px solid #e3e6df;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+
+    .faq-q {
+      font-weight: 800;
+      color: #244129;
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+    }
+
+    .faq-a {
+      font-size: 0.88rem;
+      color: #4a5c4d;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #777;
+      border-top: 1px solid #e0e0e0;
+      margin-top: 36px;
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <div class="screen-nav">
+    <div style="font-weight: 800; color: #1b4d2e; display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 1.3rem;">📖</span>
+      <span class="lang-nav-title">翠綠之谷 官方遊戲手冊 (Rulebook)</span>
+    </div>
+    <div class="nav-links">
+      <button class="btn btn-outline" id="btnToggleLang" onclick="toggleLanguage()">🌐 Switch to English</button>
+      <a href="index.html" class="btn btn-outline">🎮 線上遊玩 (Play Web)</a>
+      <a href="print_sheet.html" class="btn btn-primary">🖨️ 列印計分紙 (Print Sheet)</a>
+    </div>
+  </div>
+
+  <!-- Main Manual Dossier -->
+  <div class="manual-container">
+    
+    <!-- Header -->
+    <div class="manual-header">
+      <div class="manual-badge lang-badge">OFFICIAL GAME RULES • ANTIGRAVITY GAMES</div>
+      <h1 class="lang-title">翠綠之谷 (Verdant Valley)</h1>
+      <div class="header-sub lang-sub">擲寫自然拓荒策略桌遊 • 完整規則與計分指南</div>
+    </div>
+
+    <!-- Flavor Story -->
+    <div class="flavor-story lang-story">
+      「在一片未受人煙侵擾的世外荒原，四季更迭撫育著森林、川流、繁花與高聳山脈。身為皇家自然學家與地貌規劃師，你們將手執雙骰與炭筆，用 16 個季節的歲月，在 5×5 的大地畫布上交織出生態最為和諧繁茂的翠綠之谷。」
+    </div>
+
+    <!-- Quick Specs -->
+    <div class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-title lang-sp-players-label">遊戲人數</div>
+        <div class="spec-val lang-sp-players">1 – 6+ 人 (支援單人)</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-title lang-sp-time-label">遊玩時間</div>
+        <div class="spec-val lang-sp-time">15 – 20 分鐘</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-title lang-sp-age-label">適合年齡</div>
+        <div class="spec-val lang-sp-age">8 歲以上</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-title lang-sp-comp-label">所需配件</div>
+        <div class="spec-val lang-sp-comp">2 顆六面骰 + 筆</div>
+      </div>
+    </div>
+
+    <!-- Section 1: Components & Setup -->
+    <h2 class="lang-h2-setup">📦 1. 遊戲配件與準備 (Setup)</h2>
+    <div class="lang-setup-body">
+      <p>準備本遊戲僅需 10 秒：</p>
+      <ol>
+        <li><strong>印製計分紙：</strong>使用家中印表機列印 <code>print_sheet.html</code>（一張 A4 即可沿虛線剪開為 2 位玩家的計分紙）。</li>
+        <li><strong>準備骰子與筆：</strong>準備 2 顆標準六面骰（D6），每位玩家各持一支鉛筆或原子筆。</li>
+        <li><strong>指定先手擲骰者：</strong>由最近看過大自然風景或走進公園的玩家擔任起始擲骰者（所有人同時使用同一組擲骰結果，零等待時間！）。</li>
+      </ol>
+    </div>
+
+    <!-- Section 2: Core Gameplay Loop -->
+    <h2 class="lang-h2-loop">🎲 2. 核心遊戲流程 (Gameplay Loop)</h2>
+    <div class="lang-loop-body">
+      <p>遊戲共進行 <strong>16 季（輪）</strong>。每一輪分為四個簡單明快的小步驟：</p>
+      
+      <div style="background: #fafbfa; border: 1px solid #dbe6dc; border-radius: 8px; padding: 14px 18px; margin: 12px 0;">
+        <h3 style="margin-top: 0;">步驟一：擲出雙骰 (Roll 2 Dice)</h3>
+        <p>擲骰玩家同時擲出 2 顆骰子（例如擲出 <span class="formula-tag">3</span> 與 <span class="formula-tag">5</span>）。所有玩家<strong>共享並同時使用</strong>這兩顆骰子。</p>
+
+        <h3>步驟二：自由指派地貌與海拔 (Assign Biome & Elevation)</h3>
+        <p>每位玩家各自決定：<strong>一顆作為「地貌類型」，另一顆作為「海拔數值 (1–6)」</strong>。</p>
+        <table class="manual-table" style="margin-top: 8px;">
+          <thead>
+            <tr>
+              <th style="width: 18%;">骰子點數</th>
+              <th style="width: 25%;">對應地貌</th>
+              <th style="width: 25%;">紙本速畫記號</th>
+              <th>策略特色</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1 或 2</strong></td>
+              <td>🌲 <strong>森林 (Forest)</strong></td>
+              <td>畫小樹 <code>T</code> 或 <code>🌲</code></td>
+              <td>相鄰群落越大，得分呈階梯式暴增</td>
+            </tr>
+            <tr>
+              <td><strong>3 或 4</strong></td>
+              <td>💧 <strong>河流 (River)</strong></td>
+              <td>畫波浪線 <code>~</code> 或 <code>S</code></td>
+              <td>相鄰相連得基本分，滋養兩側林草得大量加分</td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td>🌸 <strong>草甸 (Meadow)</strong></td>
+              <td>畫星號小花 <code>*</code> 或 <code>✿</code></td>
+              <td>生態多樣性獎勵：四周鄰接越豐富分數越高</td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td>⛰️ <strong>山巒 (Mountain)</strong></td>
+              <td>畫三角形 <code>▲</code> 或 <code>M</code></td>
+              <td>直接獲得海拔數字分；單獨聳立有孤峰獎勵</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><em>範例：擲出「3」與「5」時，您可以選擇：</em><br>
+        • 選項 A：指派「3」為河流 + 海拔「5」（畫 <code>~ 5</code>）<br>
+        • 選項 B：指派「5」為草甸 + 海拔「3」（畫 <code>* 3</code>）</p>
+
+        <h3>步驟三：拓荒正交放置 (Orthogonal Placement)</h3>
+        <ul>
+          <li><strong>第 1 季（第一輪）：</strong>可任意放置在 5×5 地圖（25 格）的任何一格。</li>
+          <li><strong>第 2 至 16 季：</strong>必須放置在與<strong>至少一個已畫有地貌的地塊正交相鄰（上下左右）</strong>的空格中（<em>對角線不視為相鄰</em>）。</li>
+          <li>在空格中間畫上符號，右上角 <code>#</code> 小虛線方框寫入海拔數字。</li>
+        </ul>
+
+        <h3>步驟四：標記季數進度 (Track Season)</h3>
+        <p>在頂部的拓荒季數進度條中，將當季的圓圈劃上叉號（<code>X</code>），進入下一季！</p>
+      </div>
+    </div>
+
+    <!-- Page Break for Printing -->
+    <div class="page-break"></div>
+
+    <!-- Section 3: Detailed Scoring Rules with Illustrated Examples -->
+    <h2 class="lang-h2-scoring">🏆 3. 詳細計分方式與圖解 (Scoring with Diagrams)</h2>
+    <div class="lang-scoring-body">
+      <p>16 季結束後，25 格中剛好填滿 16 格，留下 9 格原始荒野。依照計分紙由上至下依序結算五大類別：</p>
+
+      <!-- 1. Forests -->
+      <div class="feature-card forest">
+        <div class="card-title-row">
+          <span style="font-size: 1.25rem;">🌲</span>
+          <span>森林聚落 (Forest Clusters)</span>
+          <span class="formula-tag">2格=4分 / 3格=8分 / 4格=13分 (+3/格)</span>
+        </div>
+        <p>統計彼此<strong>上下左右相連</strong>的森林群落大小（孤立 1 格為 0 分）：</p>
+        <div class="diagram-row">
+          <div class="mini-grid">
+            <div class="mini-cell f">T</div><div class="mini-cell f">T</div><div class="mini-cell"></div>
+            <div class="mini-cell"></div><div class="mini-cell f">T</div><div class="mini-cell"></div>
+            <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+          </div>
+          <div class="diagram-desc">
+            <strong>圖解範例：</strong><br>
+            左上方 3 格森林彼此正交相連成一整群 = <strong>8 分</strong>。<br>
+            若後續再連入第 4 格 = <strong>13 分</strong>，第 5 格 = <strong>16 分</strong>。
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Rivers -->
+      <div class="feature-card river">
+        <div class="card-title-row">
+          <span style="font-size: 1.25rem;">💧</span>
+          <span>河流網絡 (River Networks)</span>
+          <span class="formula-tag">相連 +2 分 / 順流 +2 分 / 鄰接林草 +2 分</span>
+        </div>
+        <p>河流像動脈般滋養周遭綠植，並遵循地勢由高處向低處奔流：</p>
+        <ul>
+          <li><strong>水系相通：</strong>只要該河流地塊上下左右有觸碰另一格河流，該格得 <strong>2 分</strong>。</li>
+          <li><strong>順流而下 (重力地勢加分)：</strong>若該河流正交相鄰有一座<strong>山巒 (⛰️)</strong>，或相鄰有一格<strong>海拔數字比自己更高</strong>的河流，代表高山融雪順流而下，該格額外得 <strong>+2 分</strong>！</li>
+          <li><strong>生態灌溉：</strong>該河流上下左右每相鄰一格森林（🌲）或草甸（🌸），額外得 <strong>2 分</strong>！</li>
+        </ul>
+        <div class="diagram-row">
+          <div class="mini-grid">
+            <div class="mini-cell p">▲6</div><div class="mini-cell r">~4</div><div class="mini-cell f">T3</div>
+            <div class="mini-cell"></div><div class="mini-cell r">~2</div><div class="mini-cell m">*1</div>
+            <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+          </div>
+          <div class="diagram-desc">
+            <strong>圖解範例：</strong><br>
+            • 上方河流 (~4)：接觸下方河流(+2) + 鄰接山巒▲6順流(+2) + 鄰接右側森林(+2) = <strong>6 分</strong>。<br>
+            • 下方河流 (~2)：接觸上方河流(+2) + 鄰接上方~4(海拔4>2)順流(+2) + 鄰接右側草甸(+2) = <strong>6 分</strong>。<br>
+            兩格河流形成完美的高山順流，共計得 <strong>12 分</strong>！
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Meadows -->
+      <div class="feature-card meadow">
+        <div class="card-title-row">
+          <span style="font-size: 1.25rem;">🌸</span>
+          <span>生態多樣草甸 (Meadow Biodiversity)</span>
+          <span class="formula-tag">每相鄰 1 種不同地貌 +3 分</span>
+        </div>
+        <p>草甸重視群落的豐富度。檢查草甸周圍正交相鄰（上下左右）存在幾種<strong>不同</strong>的地貌類型（森林、河流、山巒）：</p>
+        <div class="diagram-row">
+          <div class="mini-grid">
+            <div class="mini-cell"></div><div class="mini-cell f">T</div><div class="mini-cell"></div>
+            <div class="mini-cell r">~</div><div class="mini-cell m">*</div><div class="mini-cell p">▲</div>
+            <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+          </div>
+          <div class="diagram-desc">
+            <strong>圖解範例：</strong><br>
+            中央草甸周圍同時鄰接了「森林」、「河流」、「山巒」三種完全不同的地貌！<br>
+            得分為 3 種 × 3 分 = <strong>9 分</strong>（單格草甸的最高上限）！
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Mountains -->
+      <div class="feature-card mountain">
+        <div class="card-title-row">
+          <span style="font-size: 1.25rem;">⛰️</span>
+          <span>山巒巔峰 (Mountain Peaks)</span>
+          <span class="formula-tag">得海拔分 / 5-6 級無相鄰山得獨峰 +4 分</span>
+        </div>
+        <p>巍峨的山巒重視制高點與開闊視野：</p>
+        <ul>
+          <li><strong>海拔基準分：</strong>直接獲得該格所填的海拔數字分數（1 至 6 分）。</li>
+          <li><strong>孤峰奇景加分：</strong>若該山巒海拔為 <strong>5 或 6</strong>，且四周上下左右<strong>完全沒有其他山巒</strong>相鄰，額外獲得 <strong>+4 分</strong>！</li>
+        </ul>
+      </div>
+
+      <!-- 5. Valley Harmony -->
+      <div class="feature-card harmony">
+        <div class="card-title-row">
+          <span style="font-size: 1.25rem;">📐</span>
+          <span>山谷和諧加分 (Valley Harmony)</span>
+          <span class="formula-tag">每完全填滿一行或一列 +4 分</span>
+        </div>
+        <p>規劃完整的地平線與縱深景觀！只要 5 格完全畫滿、無任何空格遺留：</p>
+        <ul>
+          <li>完全填滿的橫行（Row）：每滿 1 條獲得 <strong>+4 分</strong>。</li>
+          <li>完全填滿的直列（Column）：每滿 1 條獲得 <strong>+4 分</strong>。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Section 4: Rank Benchmarks & Titles -->
+    <h2 class="lang-h2-ranks">🎖️ 4. 山谷榮譽評級 (Rank Benchmarks)</h2>
+    <div class="lang-ranks-body">
+      <table class="manual-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">最終總分</th>
+            <th style="width: 35%;">榮譽稱號</th>
+            <th>評語</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>110 分以上</strong></td>
+            <td>👑 <strong>山谷守護神 (Legendary Guardian)</strong></td>
+            <td>傳奇級的完美景觀！河流、森林與山脈形成極致的和諧共鳴。</td>
+          </tr>
+          <tr>
+            <td><strong>95 – 109 分</strong></td>
+            <td>🏆 <strong>傳奇自然學者 (Grand Naturalist)</strong></td>
+            <td>卓越非凡的生態大師，生態多樣性與景觀連線皆達到頂尖水準。</td>
+          </tr>
+          <tr>
+            <td><strong>80 – 94 分</strong></td>
+            <td>🌲 <strong>大師級景觀師 (Master Architect)</strong></td>
+            <td>技巧純熟的優秀規劃，山谷綠意盎然且生氣蓬勃。</td>
+          </tr>
+          <tr>
+            <td><strong>65 – 79 分</strong></td>
+            <td>🌿 <strong>山谷守護者 (Valley Caretaker)</strong></td>
+            <td>合格稱職的拓荒者，掌握了基礎生態脈絡。</td>
+          </tr>
+          <tr>
+            <td><strong>65 分以下</strong></td>
+            <td>🌱 <strong>初生幼芽 (Novice Sprout)</strong></td>
+            <td>萬物初萌，再多嘗試幾次一定能探索出更繁茂的布局！</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 5: Variants & Game Modes -->
+    <h2 class="lang-h2-modes">✨ 5. 擴充與進階變體規則 (Variants)</h2>
+    <div class="lang-modes-body">
+      <h3>🌱 變體一：微風奇蹟 (Wild Breeze — 適合初學者 / 家庭同樂)</h3>
+      <p>每位玩家在整場遊戲中擁有一次「微風祈願」機會：可以在某一季將任意一顆骰子點數 <strong>+1 或 -1</strong>（例如將 4 變為 5），讓運氣與戰略更加友善寬鬆。</p>
+
+      <h3>🔥 變體二：嚴冬考驗 (Harsh Winter — 專家高手競賽)</h3>
+      <p>第 8 季結束時，所有玩家必須在尚未放置的空格中，由總分最高者指定一格畫上「積雪碎石（X）」，該格永久作廢無法填寫，考驗玩家在受阻地形下的應變智慧！</p>
+    </div>
+
+    <!-- Section 6: FAQ -->
+    <h2 class="lang-h2-faq">❓ 6. 常見問題解答 (FAQ)</h2>
+    <div class="lang-faq-body">
+      <div class="faq-item">
+        <div class="faq-q">Q1: 對角線相鄰（斜角）算相鄰嗎？</div>
+        <div class="faq-a">不算。本遊戲所有「相鄰」判定皆嚴格為正交相鄰（即只有上下左右 4 個方向）。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q2: 一格草甸如果同時碰到 3 格森林，算幾分？</div>
+        <div class="faq-a">算 3 分。因為草甸計算的是相鄰地貌的「種類數量」（森林只算 1 種），而不是地塊數量。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q3: 兩條分開的獨立河流群，都能各自計分嗎？</div>
+        <div class="faq-a">可以！每一格河流各自檢查自己是否接觸其他河流與鄰接林草，互不干擾。</div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Verdant Valley (翠綠之谷) • Original Board Game Design • Ready to Print & Play
+    </div>
+
+  </div>
+
+  <script>
+    let currentLang = 'zh';
+
+    const I18N = {
+      zh: {
+        btnToggle: '🌐 Switch to English',
+        navTitle: '翠綠之谷 官方遊戲手冊 (Rulebook)',
+        badge: 'OFFICIAL GAME RULES • ANTIGRAVITY GAMES',
+        title: '翠綠之谷 (Verdant Valley)',
+        sub: '擲寫自然拓荒策略桌遊 • 完整規則與計分指南',
+        story: '「在一片未受人煙侵擾的世外荒原，四季更迭撫育著森林、川流、繁花與高聳山脈。身為皇家自然學家與地貌規劃師，你們將手執雙骰與炭筆，用 16 個季節的歲月，在 5×5 的大地畫布上交織出生態最為和諧繁茂的翠綠之谷。」',
+        spPlayersLabel: '遊戲人數',
+        spPlayers: '1 – 6+ 人 (支援單人)',
+        spTimeLabel: '遊玩時間',
+        spTime: '15 – 20 分鐘',
+        spAgeLabel: '適合年齡',
+        spAge: '8 歲以上',
+        spCompLabel: '所需配件',
+        spComp: '2 顆六面骰 + 筆',
+        h2Setup: '📦 1. 遊戲配件與準備 (Setup)',
+        h2Loop: '🎲 2. 核心遊戲流程 (Gameplay Loop)',
+        h2Scoring: '🏆 3. 詳細計分方式與圖解 (Scoring with Diagrams)',
+        h2Ranks: '🎖️ 4. 山谷榮譽評級 (Rank Benchmarks)',
+        h2Modes: '✨ 5. 擴充與進階變體規則 (Variants)',
+        h2Faq: '❓ 6. 常見問題解答 (FAQ)'
+      },
+      en: {
+        btnToggle: '🌐 切換為繁體中文',
+        navTitle: 'Verdant Valley Official Rulebook',
+        badge: 'OFFICIAL GAME RULES • ANTIGRAVITY GAMES',
+        title: 'Verdant Valley (翠綠之谷)',
+        sub: 'Roll-and-Write Strategy Board Game • Complete Guide & Scoring Manual',
+        story: '"In an untouched wild frontier, seasonal rhythms nurture towering forests, winding rivers, vibrant blossoms, and majestic mountain peaks. As royal cartographers, you will wield dice and pencil over 16 seasons to cultivate the most ecologically harmonious valley on a 5×5 canvas."',
+        spPlayersLabel: 'Players',
+        spPlayers: '1 – 6+ (Solo Supported)',
+        spTimeLabel: 'Play Time',
+        spTime: '15 – 20 Minutes',
+        spAgeLabel: 'Ages',
+        spAge: '8 and Up',
+        spCompLabel: 'Components',
+        spComp: '2 Standard d6 Dice + Pencil',
+        h2Setup: '📦 1. Components & Setup',
+        h2Loop: '🎲 2. Core Gameplay Loop',
+        h2Scoring: '🏆 3. Detailed Scoring & Diagrams',
+        h2Ranks: '🎖️ 4. Valley Rank Benchmarks',
+        h2Modes: '✨ 5. Variants & Expansions',
+        h2Faq: '❓ 6. Frequently Asked Questions (FAQ)'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'zh' ? 'en' : 'zh';
+      const dict = I18N[currentLang];
+
+      document.getElementById('btnToggleLang').innerText = dict.btnToggle;
+      document.querySelector('.lang-nav-title').innerText = dict.navTitle;
+      document.querySelector('.lang-badge').innerText = dict.badge;
+      document.querySelector('.lang-title').innerText = dict.title;
+      document.querySelector('.lang-sub').innerText = dict.sub;
+      document.querySelector('.lang-story').innerText = dict.story;
+
+      document.querySelector('.lang-sp-players-label').innerText = dict.spPlayersLabel;
+      document.querySelector('.lang-sp-players').innerText = dict.spPlayers;
+      document.querySelector('.lang-sp-time-label').innerText = dict.spTimeLabel;
+      document.querySelector('.lang-sp-time').innerText = dict.spTime;
+      document.querySelector('.lang-sp-age-label').innerText = dict.spAgeLabel;
+      document.querySelector('.lang-sp-age').innerText = dict.spAge;
+      document.querySelector('.lang-sp-comp-label').innerText = dict.spCompLabel;
+      document.querySelector('.lang-sp-comp').innerText = dict.spComp;
+
+      document.querySelector('.lang-h2-setup').innerText = dict.h2Setup;
+      document.querySelector('.lang-h2-loop').innerText = dict.h2Loop;
+      document.querySelector('.lang-h2-scoring').innerText = dict.h2Scoring;
+      document.querySelector('.lang-h2-ranks').innerText = dict.h2Ranks;
+      document.querySelector('.lang-h2-modes').innerText = dict.h2Modes;
+      document.querySelector('.lang-h2-faq').innerText = dict.h2Faq;
+    }
+  </script>
+</body>
+</html>
