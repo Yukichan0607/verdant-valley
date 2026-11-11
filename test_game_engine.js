@@ -26,7 +26,8 @@ class MockElement {
   }
   setAttribute(k, v) { this.attributes[k] = v; }
   removeAttribute(k) { delete this.attributes[k]; }
-  appendChild(child) { this.children.push(child); }
+  appendChild(child) { this.children.push(child); child.parentNode = this; }
+  removeChild(child) { this.children = this.children.filter(c => c !== child); }
   addEventListener() {}
 }
 
@@ -66,9 +67,15 @@ const bridgeCode = `
   getHasRolled: () => hasRolled,
   setHasRolled: (v) => hasRolled = v,
   getDieValA: () => dieValA,
+  setDieValA: (v) => dieValA = v,
   getDieValB: () => dieValB,
+  setDieValB: (v) => dieValB = v,
   getGameEnded: () => gameEnded,
   getBtnUndo: () => btnUndo,
+  getGameMode: () => gameMode,
+  getBreezeTokens: () => breezeTokens,
+  getTutorialActive: () => tutorialActive,
+  getTutorialStep: () => tutorialStep,
   rollDice,
   handleCellClick,
   undoMove,
@@ -76,7 +83,13 @@ const bridgeCode = `
   calculateScore,
   getRank,
   restartGame,
-  getValidSpots
+  getValidSpots,
+  simulatePlacementDelta,
+  getCellSynergyBadge,
+  setGameMode,
+  adjustDieWithBreeze,
+  openTutorial,
+  closeTutorial
 };
 `;
 
@@ -209,6 +222,71 @@ assert(bridge.getHistory().length === 16, "Exactly 16 moves recorded in history"
 const finalScore = bridge.calculateScore();
 assert(finalScore.total > 0, `Final game score is positive: ${finalScore.total} pts`);
 console.log(`Finished full game with score: ${finalScore.total} (${bridge.getRank(finalScore.total)})`);
+
+console.log("\n--- TEST 6: Undo on Round 16 (After Game Ended) ---");
+bridge.undoMove();
+assert(bridge.getGameEnded() === false, "Undoing after Round 16 resets gameEnded to false");
+assert(bridge.getRound() === 16, "Undoing after Round 16 returns to Round 16");
+assert(bridge.getHistory().length === 15, "History has 15 moves after undoing Round 16");
+
+console.log("\n--- TEST 7: Live Hover Delta Preview & Synergy Badges ---");
+bridge.restartGame(true);
+const g7 = bridge.getGrid();
+g7[0][0] = { biome: 'Mountain', elevation: 6 };
+g7[0][1] = { biome: 'River', elevation: 3 };
+// Check synergy badges: Mountain(6) with no adjacent mountain -> 👑; River(3) touching Mountain -> 🌊
+assert(bridge.getCellSynergyBadge(0, 0) === '👑', "Lonely Peak Mountain(6) displays 👑 badge");
+assert(bridge.getCellSynergyBadge(0, 1) === '🌊', "River touching Mountain displays 🌊 downhill badge");
+// Simulate placing another River(1) at (0,2): links (0,1) (+2) + (0,2) gets link(+2) & downhill from (0,1)(+2) = +6 total delta
+const simRiver = bridge.simulatePlacementDelta(0, 2, 'River', 1);
+assert(simRiver.delta === 6, `Hover delta preview for River(1) at (0,2) is +6 pts (got ${simRiver.delta})`);
+
+console.log("\n--- TEST 8: Wild Breeze Variant (±1 Die Adjustment & Undo Restore) ---");
+bridge.setGameMode('breeze');
+bridge.restartGame(true);
+assert(bridge.getBreezeTokens() === 1, "Wild Breeze mode starts with 1 Breeze token");
+bridge.rollDice();
+bridge.setDieValA(4);
+bridge.adjustDieWithBreeze('A', 1);
+assert(bridge.getDieValA() === 5, "Wild Breeze +1 adjusted Die A from 4 to 5");
+assert(bridge.getBreezeTokens() === 0, "Breeze token consumed (0 remaining)");
+bridge.handleCellClick(2, 2);
+bridge.undoMove();
+assert(bridge.getBreezeTokens() === 1, "Undoing turn restores the Wild Breeze token");
+
+console.log("\n--- TEST 9: Harsh Winter Variant (Round 8 Frozen Obstacle Spawn) ---");
+bridge.setGameMode('winter');
+bridge.restartGame(true);
+for (let r = 1; r <= 8; r++) {
+  bridge.rollDice();
+  const vSpots = bridge.getValidSpots();
+  bridge.handleCellClick(vSpots[0][0], vSpots[0][1]);
+}
+let frozenCount = 0;
+for (let r = 0; r < 5; r++) {
+  for (let c = 0; c < 5; c++) {
+    if (bridge.getGrid()[r][c]?.biome === 'Frozen') frozenCount++;
+  }
+}
+assert(frozenCount === 1, `Harsh Winter spawns exactly 1 Frozen obstacle after Round 8 (got ${frozenCount})`);
+bridge.undoMove();
+frozenCount = 0;
+for (let r = 0; r < 5; r++) {
+  for (let c = 0; c < 5; c++) {
+    if (bridge.getGrid()[r][c]?.biome === 'Frozen') frozenCount++;
+  }
+}
+assert(frozenCount === 0, "Undoing Round 8 cleanly removes the Harsh Winter Frozen obstacle");
+bridge.setGameMode('standard');
+
+console.log("\n--- TEST 10: Interactive Tutorial Flow ---");
+bridge.restartGame(true);
+bridge.openTutorial(1);
+assert(bridge.getTutorialActive() === true && bridge.getTutorialStep() === 1, "Tutorial opens at Step 1");
+bridge.rollDice();
+assert(bridge.getTutorialStep() === 2, "Rolling dice automatically advances Tutorial to Step 2");
+bridge.closeTutorial();
+assert(bridge.getTutorialActive() === false, "Tutorial closes cleanly");
 
 console.log(`\n================================`);
 console.log(`TEST SUMMARY: ${testsPassed} PASSED, ${testsFailed} FAILED`);

@@ -377,8 +377,8 @@
     </div>
     <div class="nav-links">
       <button class="btn btn-outline" id="btnToggleLang" onclick="toggleLanguage()">🌐 Switch to English</button>
-      <a href="index.html" class="btn btn-outline">🎮 線上遊玩 (Play Web)</a>
-      <a href="print_sheet.html" class="btn btn-primary">🖨️ 列印計分紙 (Print Sheet)</a>
+      <a href="index.html" class="btn btn-outline" id="navPlayWeb">🎮 線上遊玩 (Play Web)</a>
+      <a href="print_sheet.html" class="btn btn-primary" id="navPrintSheet">🖨️ 列印計分紙 (Print Sheet)</a>
     </div>
   </div>
 
@@ -677,9 +677,22 @@
   <script>
     let currentLang = 'zh';
 
+    // Store initial Chinese HTML of body sections for seamless toggling
+    const zhSections = {};
+    window.addEventListener('DOMContentLoaded', () => {
+      zhSections.setup = document.querySelector('.lang-setup-body').innerHTML;
+      zhSections.loop = document.querySelector('.lang-loop-body').innerHTML;
+      zhSections.scoring = document.querySelector('.lang-scoring-body').innerHTML;
+      zhSections.ranks = document.querySelector('.lang-ranks-body').innerHTML;
+      zhSections.modes = document.querySelector('.lang-modes-body').innerHTML;
+      zhSections.faq = document.querySelector('.lang-faq-body').innerHTML;
+    });
+
     const I18N = {
       zh: {
         btnToggle: '🌐 Switch to English',
+        navPlayWeb: '🎮 線上遊玩 (Play Web)',
+        navPrintSheet: '🖨️ 列印計分紙 (Print Sheet)',
         navTitle: '翠綠之谷 官方遊戲手冊 (Rulebook)',
         badge: 'OFFICIAL GAME RULES • ANTIGRAVITY GAMES',
         title: '翠綠之谷 (Verdant Valley)',
@@ -702,6 +715,8 @@
       },
       en: {
         btnToggle: '🌐 切換為繁體中文',
+        navPlayWeb: '🎮 Play Web Version',
+        navPrintSheet: '🖨️ Print Game Sheet',
         navTitle: 'Verdant Valley Official Rulebook',
         badge: 'OFFICIAL GAME RULES • ANTIGRAVITY GAMES',
         title: 'Verdant Valley (翠綠之谷)',
@@ -720,7 +735,220 @@
         h2Scoring: '🏆 3. Detailed Scoring & Diagrams',
         h2Ranks: '🎖️ 4. Valley Rank Benchmarks',
         h2Modes: '✨ 5. Variants & Expansions',
-        h2Faq: '❓ 6. Frequently Asked Questions (FAQ)'
+        h2Faq: '❓ 6. Frequently Asked Questions (FAQ)',
+        setupBody: `
+          <p>Setting up takes less than 10 seconds:</p>
+          <ol>
+            <li><strong>Print the Score Sheet:</strong> Print <code>print_sheet.html</code> on any home printer (one A4/Letter page cuts in half for 2 players).</li>
+            <li><strong>Dice & Pencils:</strong> Grab 2 standard six-sided dice (2d6) and a pencil or pen for each player.</li>
+            <li><strong>First Roller:</strong> The player who most recently took a walk in nature rolls the dice first (all players use the same dice roll simultaneously—zero downtime!).</li>
+          </ol>
+        `,
+        loopBody: `
+          <p>The game is played over <strong>16 Seasons (Rounds)</strong>. Each season follows four quick steps:</p>
+          <div style="background: #fafbfa; border: 1px solid #dbe6dc; border-radius: 8px; padding: 14px 18px; margin: 12px 0;">
+            <h3 style="margin-top: 0;">Step 1: Roll 2 Dice</h3>
+            <p>Roll both dice simultaneously (e.g., rolling <span class="formula-tag">3</span> and <span class="formula-tag">5</span>). All players <strong>share and use</strong> this roll at the same time.</p>
+            <h3>Step 2: Assign Biome & Elevation</h3>
+            <p>Each player independently chooses: <strong>one die as the "Biome Type" and the other die as its "Elevation (1–6)"</strong>.</p>
+            <table class="manual-table" style="margin-top: 8px;">
+              <thead>
+                <tr>
+                  <th style="width: 18%;">Die Roll</th>
+                  <th style="width: 25%;">Biome</th>
+                  <th style="width: 25%;">Paper Shorthand</th>
+                  <th>Strategic Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1 or 2</strong></td>
+                  <td>🌲 <strong>Forest</strong></td>
+                  <td>Draw <code>T</code> or <code>🌲</code></td>
+                  <td>Scores exponentially in contiguous connected clusters</td>
+                </tr>
+                <tr>
+                  <td><strong>3 or 4</strong></td>
+                  <td>💧 <strong>River</strong></td>
+                  <td>Draw <code>~</code> or <code>S</code></td>
+                  <td>Scores for river links, downhill flow, and adjacent flora</td>
+                </tr>
+                <tr>
+                  <td><strong>5</strong></td>
+                  <td>🌸 <strong>Meadow</strong></td>
+                  <td>Draw <code>*</code> or <code>✿</code></td>
+                  <td>Biodiversity bonus: +3 pts per unique adjacent biome type</td>
+                </tr>
+                <tr>
+                  <td><strong>6</strong></td>
+                  <td>⛰️ <strong>Mountain</strong></td>
+                  <td>Draw <code>▲</code> or <code>M</code></td>
+                  <td>Scores elevation directly; +4 bonus for isolated high peaks</td>
+                </tr>
+              </tbody>
+            </table>
+            <p><em>Example: With a roll of "3" and "5", you may choose:</em><br>
+            • Option A: Die 3 = River + Elevation 5 (Write <code>~ 5</code>)<br>
+            • Option B: Die 5 = Meadow + Elevation 3 (Write <code>* 3</code>)</p>
+            <h3>Step 3: Orthogonal Placement</h3>
+            <ul>
+              <li><strong>Season 1 (Round 1):</strong> Place in any of the 25 plots on the 5×5 map.</li>
+              <li><strong>Seasons 2–16:</strong> Must be placed in an empty plot <strong>orthogonally adjacent (Up, Down, Left, Right)</strong> to at least one existing filled plot (<em>diagonals do not count</em>).</li>
+              <li>Draw the biome symbol in the center and write its Elevation number (1–6) in the top-right corner box.</li>
+            </ul>
+            <h3>Step 4: Track the Season</h3>
+            <p>Cross off (<code>X</code>) the current season circle on the 16-season tracker bar and proceed to the next season!</p>
+          </div>
+        `,
+        scoringBody: `
+          <p>After 16 seasons, 16 plots will be filled and 9 plots remain untouched wilderness. Tally the five categories from top to bottom:</p>
+          <div class="feature-card forest">
+            <div class="card-title-row">
+              <span style="font-size: 1.25rem;">🌲</span>
+              <span>Forest Clusters</span>
+              <span class="formula-tag">2 tiles=4 pts / 3 tiles=8 pts / 4 tiles=13 pts (+3/extra)</span>
+            </div>
+            <p>Count the size of each <strong>orthogonally connected</strong> group of Forests (an isolated single Forest scores 0):</p>
+            <div class="diagram-row">
+              <div class="mini-grid">
+                <div class="mini-cell f">T</div><div class="mini-cell f">T</div><div class="mini-cell"></div>
+                <div class="mini-cell"></div><div class="mini-cell f">T</div><div class="mini-cell"></div>
+                <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              </div>
+              <div class="diagram-desc">
+                <strong>Diagram Example:</strong><br>
+                3 connected Forests form one cluster = <strong>8 pts</strong>.<br>
+                Adding a 4th connected tile = <strong>13 pts</strong>; a 5th = <strong>16 pts</strong>.
+              </div>
+            </div>
+          </div>
+          <div class="feature-card river">
+            <div class="card-title-row">
+              <span style="font-size: 1.25rem;">💧</span>
+              <span>River Networks</span>
+              <span class="formula-tag">Linked +2 / Downhill Flow +2 / Flora Neighbor +2 each</span>
+            </div>
+            <p>Rivers nourish nearby flora and flow downhill from mountains or higher elevations:</p>
+            <ul>
+              <li><strong>River Link:</strong> If a River tile touches at least one other River orthogonally, it scores <strong>+2 pts</strong>.</li>
+              <li><strong>Downhill Flow (Gravity Bonus):</strong> If a River tile touches a <strong>Mountain (⛰️)</strong> OR touches another River with a <strong>strictly higher Elevation number</strong>, it scores <strong>+2 pts</strong>!</li>
+              <li><strong>Flora Irrigation:</strong> Each adjacent Forest (🌲) or Meadow (🌸) grants this River tile <strong>+2 pts</strong>!</li>
+            </ul>
+            <div class="diagram-row">
+              <div class="mini-grid">
+                <div class="mini-cell p">▲6</div><div class="mini-cell r">~4</div><div class="mini-cell f">T3</div>
+                <div class="mini-cell"></div><div class="mini-cell r">~2</div><div class="mini-cell m">*1</div>
+                <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              </div>
+              <div class="diagram-desc">
+                <strong>Diagram Example:</strong><br>
+                • Top River (~4): Touches bottom River (+2) + touches Mountain ▲6 downhill (+2) + touches Forest (+2) = <strong>6 pts</strong>.<br>
+                • Bottom River (~2): Touches top River (+2) + flows downhill from ~4 (4 &gt; 2) (+2) + touches Meadow (+2) = <strong>6 pts</strong>.<br>
+                Together, these two River tiles score <strong>12 pts</strong>!
+              </div>
+            </div>
+          </div>
+          <div class="feature-card meadow">
+            <div class="card-title-row">
+              <span style="font-size: 1.25rem;">🌸</span>
+              <span>Meadow Biodiversity</span>
+              <span class="formula-tag">+3 pts per unique adjacent biome type</span>
+            </div>
+            <p>For each Meadow, count how many <strong>different</strong> non-Meadow biome types (Forest, River, Mountain) touch it orthogonally:</p>
+            <div class="diagram-row">
+              <div class="mini-grid">
+                <div class="mini-cell"></div><div class="mini-cell f">T</div><div class="mini-cell"></div>
+                <div class="mini-cell r">~</div><div class="mini-cell m">*</div><div class="mini-cell p">▲</div>
+                <div class="mini-cell"></div><div class="mini-cell"></div><div class="mini-cell"></div>
+              </div>
+              <div class="diagram-desc">
+                <strong>Diagram Example:</strong><br>
+                The center Meadow touches a Forest, a River, and a Mountain (3 unique types).<br>
+                Score = 3 types × 3 pts = <strong>9 pts</strong> (maximum for a single Meadow)!
+              </div>
+            </div>
+          </div>
+          <div class="feature-card mountain">
+            <div class="card-title-row">
+              <span style="font-size: 1.25rem;">⛰️</span>
+              <span>Mountain Peaks</span>
+              <span class="formula-tag">Base = Elevation (1–6) / Lonely Peak (5–6) +4 pts</span>
+            </div>
+            <ul>
+              <li><strong>Base Elevation Score:</strong> Every Mountain scores its written Elevation number (1 to 6 pts).</li>
+              <li><strong>Lonely Peak Bonus:</strong> If a Mountain has Elevation <strong>5 or 6</strong> and has <strong>NO adjacent Mountains</strong> orthogonally, it scores an extra <strong>+4 pts</strong>!</li>
+            </ul>
+          </div>
+          <div class="feature-card harmony">
+            <div class="card-title-row">
+              <span style="font-size: 1.25rem;">📐</span>
+              <span>Valley Harmony</span>
+              <span class="formula-tag">+4 pts per completely filled Row or Column</span>
+            </div>
+            <ul>
+              <li>Each completely filled horizontal Row (all 5 plots filled): <strong>+4 pts</strong>.</li>
+              <li>Each completely filled vertical Column (all 5 plots filled): <strong>+4 pts</strong>.</li>
+            </ul>
+          </div>
+        `,
+        ranksBody: `
+          <table class="manual-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">Final Score</th>
+                <th style="width: 35%;">Honorary Title</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>110+ pts</strong></td>
+                <td>👑 <strong>Legendary Guardian</strong></td>
+                <td>A breathtaking masterpiece of ecological harmony and terrain design!</td>
+              </tr>
+              <tr>
+                <td><strong>95 – 109 pts</strong></td>
+                <td>🏆 <strong>Grand Naturalist</strong></td>
+                <td>An extraordinary ecosystem with thriving rivers, peaks, and biodiversity.</td>
+              </tr>
+              <tr>
+                <td><strong>80 – 94 pts</strong></td>
+                <td>🌲 <strong>Master Architect</strong></td>
+                <td>Skilled landscape planning—your valley is lush and vibrant.</td>
+              </tr>
+              <tr>
+                <td><strong>65 – 79 pts</strong></td>
+                <td>🌿 <strong>Valley Caretaker</strong></td>
+                <td>A solid expedition with a healthy foundation of flora and waterways.</td>
+              </tr>
+              <tr>
+                <td><strong>Under 65 pts</strong></td>
+                <td>🌱 <strong>Novice Sprout</strong></td>
+                <td>A fresh beginning—try grouping forests and chaining downhill rivers!</td>
+              </tr>
+            </tbody>
+          </table>
+        `,
+        modesBody: `
+          <h3>🌱 Variant 1: Wild Breeze (Family / Friendly Mode — Playable in Web App!)</h3>
+          <p>Each player starts the game with one "Wild Breeze" token: once per game, you may adjust either die by <strong>+1 or -1</strong> (e.g., turning a 4 into a 5), smoothing out dice luck at a pivotal moment.</p>
+          <h3>🔥 Variant 2: Harsh Winter (Expert Challenge — Playable in Web App!)</h3>
+          <p>At the end of Season 8, a frozen glacier obstacle (<code>❄️</code> / <code>X</code>) spawns on an empty adjacent plot, permanently blocking that space for the remainder of the game and testing your spatial adaptability!</p>
+        `,
+        faqBody: `
+          <div class="faq-item">
+            <div class="faq-q">Q1: Do diagonal plots count as adjacent?</div>
+            <div class="faq-a">No. All adjacency in Verdant Valley is strictly orthogonal (Up, Down, Left, Right).</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Q2: If a Meadow touches 3 Forests and nothing else, how many points does it score?</div>
+            <div class="faq-a">It scores 3 points, because Meadow Biodiversity counts the number of unique neighboring biome <em>types</em> (Forest is 1 type), not the number of tiles.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Q3: Can I build multiple separate Rivers, and do they all score?</div>
+            <div class="faq-a">Yes! Every River tile is evaluated individually for touching another River (+2), Downhill Flow (+2), and bordering Forest/Meadow tiles (+2 each).</div>
+          </div>
+        `
       }
     };
 
@@ -729,6 +957,8 @@
       const dict = I18N[currentLang];
 
       document.getElementById('btnToggleLang').innerText = dict.btnToggle;
+      document.getElementById('navPlayWeb').innerText = dict.navPlayWeb;
+      document.getElementById('navPrintSheet').innerText = dict.navPrintSheet;
       document.querySelector('.lang-nav-title').innerText = dict.navTitle;
       document.querySelector('.lang-badge').innerText = dict.badge;
       document.querySelector('.lang-title').innerText = dict.title;
@@ -750,6 +980,22 @@
       document.querySelector('.lang-h2-ranks').innerText = dict.h2Ranks;
       document.querySelector('.lang-h2-modes').innerText = dict.h2Modes;
       document.querySelector('.lang-h2-faq').innerText = dict.h2Faq;
+
+      if (currentLang === 'en') {
+        document.querySelector('.lang-setup-body').innerHTML = dict.setupBody;
+        document.querySelector('.lang-loop-body').innerHTML = dict.loopBody;
+        document.querySelector('.lang-scoring-body').innerHTML = dict.scoringBody;
+        document.querySelector('.lang-ranks-body').innerHTML = dict.ranksBody;
+        document.querySelector('.lang-modes-body').innerHTML = dict.modesBody;
+        document.querySelector('.lang-faq-body').innerHTML = dict.faqBody;
+      } else if (zhSections.setup) {
+        document.querySelector('.lang-setup-body').innerHTML = zhSections.setup;
+        document.querySelector('.lang-loop-body').innerHTML = zhSections.loop;
+        document.querySelector('.lang-scoring-body').innerHTML = zhSections.scoring;
+        document.querySelector('.lang-ranks-body').innerHTML = zhSections.ranks;
+        document.querySelector('.lang-modes-body').innerHTML = zhSections.modes;
+        document.querySelector('.lang-faq-body').innerHTML = zhSections.faq;
+      }
     }
   </script>
 </body>

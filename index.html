@@ -395,9 +395,313 @@
     /* Ghost Preview on hover */
     .board-cell.valid-target:hover::after {
       content: attr(data-preview-icon);
-      font-size: 1.8rem;
-      opacity: 0.55;
+      font-size: 1.55rem;
+      opacity: 0.7;
       pointer-events: none;
+      margin-top: 8px;
+    }
+
+    /* Live Point Delta Badge on Hover */
+    .board-cell.valid-target[data-preview-pts]:hover::before {
+      content: attr(data-preview-pts);
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1b4d2e;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.22);
+      z-index: 15;
+      pointer-events: none;
+      animation: popBadge 0.15s ease-out;
+    }
+
+    .board-cell.valid-target.zero-delta[data-preview-pts]:hover::before {
+      background: #64748b;
+    }
+
+    @keyframes popBadge {
+      0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    /* Tile Pop-in Animation */
+    .board-cell.just-placed {
+      animation: tilePopIn 0.42s cubic-bezier(0.22, 1.35, 0.5, 1);
+    }
+
+    @keyframes tilePopIn {
+      0% { transform: scale(0.4) rotate(-6deg); opacity: 0.3; }
+      65% { transform: scale(1.12) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Completed Row/Col Harmony Shimmer */
+    .board-cell.harmony-complete {
+      box-shadow: inset 0 0 0 2px #f59e0b, 0 0 10px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Cell Synergy Badge (bottom-right) */
+    .cell-synergy {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-size: 0.65rem;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1px 3px;
+      border-radius: 4px;
+      font-weight: 800;
+      color: #1b4d2e;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    /* Frozen Tile (Harsh Winter Variant) */
+    .board-cell.filled.Frozen {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+
+    /* Floating Score Popup */
+    .floating-score {
+      position: absolute;
+      left: 50%;
+      top: 10%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #1b4d2e, #2e7d32);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 12px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      animation: floatScoreUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatScoreUp {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.9); }
+    }
+
+    /* Scorecard Row Pulse */
+    .score-row.score-bumped {
+      animation: scoreRowFlash 0.7s ease-out;
+    }
+
+    @keyframes scoreRowFlash {
+      0% { background-color: rgba(46, 125, 50, 0.28); transform: scale(1.02); }
+      100% { background-color: transparent; transform: scale(1); }
+    }
+
+    /* Die Role Badge & Wild Breeze Controls */
+    .die-role-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #eef5ee;
+      color: #1b4d2e;
+      border: 1px solid #c8e0cc;
+      margin-top: 2px;
+      transition: all 0.2s;
+    }
+
+    .die-role-tag.role-biome {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border-color: #81c784;
+    }
+
+    .die-role-tag.role-elev {
+      background: #fff8e1;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .breeze-controls {
+      display: none;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .breeze-controls.visible {
+      display: flex;
+    }
+
+    .btn-breeze {
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border-radius: 5px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #6ee7b7;
+      cursor: pointer;
+    }
+
+    .btn-breeze:hover:not(:disabled) {
+      background: #d1fae5;
+    }
+
+    /* Option Best Delta Tag & Doubles Banner */
+    .option-best-tag {
+      margin-left: auto;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #e8f5e9;
+      color: #1b4d2e;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid #a5d6a7;
+      white-space: nowrap;
+    }
+
+    .doubles-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 16px;
+      margin-bottom: 6px;
+    }
+
+    .doubles-badge.visible {
+      display: inline-flex;
+    }
+
+    /* Game Mode Selector Bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f4f7f2;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 12px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-pill.active {
+      background: #1b4d2e;
+      color: white;
+      border-color: #1b4d2e;
+    }
+
+    .mode-info-tag {
+      font-size: 0.76rem;
+      color: #2e6044;
+      font-weight: 600;
+    }
+
+    /* Interactive Tutorial Coach Banner */
+    .tutorial-banner {
+      display: none;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.15);
+      position: relative;
+    }
+
+    .tutorial-banner.open {
+      display: block;
+      animation: popBadge 0.25s ease-out;
+    }
+
+    .tutorial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .tutorial-step-badge {
+      background: #15803d;
+      color: white;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 12px;
+    }
+
+    .tutorial-body {
+      font-size: 0.88rem;
+      color: #14532d;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .tutorial-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tutorial-spotlight {
+      box-shadow: 0 0 0 4px #22c55e, 0 0 18px rgba(34, 197, 94, 0.45) !important;
+      transition: box-shadow 0.25s ease;
+    }
+
+    /* Confetti Container */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      opacity: 0.9;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
 
     .board-cell.highlight-category {
@@ -629,6 +933,8 @@
     <div class="header-actions">
       <a href="print_sheet.html" target="_blank" id="btnPrintSheet" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1.5px solid #1b4d2e; background: #eef6ed; color: #1b4d2e; font-weight: 700; font-size: 0.9rem;">🖨️ 列印實體紙</a>
       <a href="manual.html" target="_blank" id="btnManualLink" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: white; color: var(--text-dark); font-weight: 600; font-size: 0.9rem;">📖 說明書 (Manual)</a>
+      <button id="btnTutorial" style="font-weight: 700; color: #15803d; border-color: #86efac; background: #f0fdf4;">🎓 互動教學</button>
+      <button id="btnSound" title="Toggle Sound">🔊</button>
       <button id="btnLang" style="font-weight: 700; color: #1b4d2e; border-color: #a5d6a7;">🌐 繁體中文</button>
       <button id="btnRules">ℹ️ 快速規則</button>
       <button id="btnHint">💡 AI Hint</button>
@@ -637,9 +943,39 @@
     </div>
   </header>
 
+  <div id="confettiContainer" class="confetti-container"></div>
+
   <div class="game-container">
     <!-- Left Column: Board & Controls -->
     <div class="play-area">
+      <!-- Interactive Step-by-Step Tutorial Coach Banner -->
+      <div class="tutorial-banner" id="tutorialBanner">
+        <div class="tutorial-header">
+          <span class="tutorial-step-badge" id="tutorialStepBadge">🎓 新手引導 (1/4)</span>
+          <button id="btnCloseTutorial" style="padding: 2px 8px; font-size: 0.75rem; border-radius: 6px;">✕ 關閉教學</button>
+        </div>
+        <div class="tutorial-body" id="tutorialBodyText">
+          歡迎來到《翠綠之谷》！點擊「🎲 擲骰子」開啟第 1 季拓荒。
+        </div>
+        <div class="tutorial-footer">
+          <span style="font-size: 0.76rem; color: #166534; font-weight: 600;" id="tutorialSubHint">💡 提示：直接跟著畫面高亮步驟操作即可自動推進教學！</span>
+          <div style="display: flex; gap: 6px;">
+            <button id="btnPrevTutorial" style="padding: 4px 10px; font-size: 0.78rem;">◀ 上一步</button>
+            <button id="btnNextTutorial" class="btn-primary" style="padding: 4px 12px; font-size: 0.78rem;">下一步 ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Mode / Variant Selector Bar -->
+      <div class="mode-bar" id="modeBar">
+        <div class="mode-pills">
+          <button class="mode-pill active" id="modeStandard" data-mode="standard">🌿 標準模式</button>
+          <button class="mode-pill" id="modeBreeze" data-mode="breeze">🍃 微風奇蹟 (±1)</button>
+          <button class="mode-pill" id="modeWinter" data-mode="winter">❄️ 嚴冬考驗</button>
+        </div>
+        <div class="mode-info-tag" id="modeInfoTag">經典規則 • 16 季自然拓荒</div>
+      </div>
+
       <!-- Turn Bar -->
       <div class="turn-bar">
         <div class="turn-info">
@@ -650,7 +986,7 @@
       </div>
 
       <!-- Dice & Choice Section -->
-      <div class="card dice-section">
+      <div class="card dice-section" id="diceSectionCard">
         <div class="dice-display">
           <div class="die-wrapper">
             <span class="die-label" id="dieLabelA">Die A</span>
@@ -658,6 +994,11 @@
               <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
               <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
               <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+            </div>
+            <span class="die-role-tag role-biome" id="dieRoleA">地貌 Biome</span>
+            <div class="breeze-controls" id="breezeControlsA">
+              <button class="btn-breeze" id="btnBreezeAMinus" title="Wild Breeze -1">-1</button>
+              <button class="btn-breeze" id="btnBreezeAPlus" title="Wild Breeze +1">+1</button>
             </div>
           </div>
 
@@ -672,10 +1013,16 @@
               <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
               <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
             </div>
+            <span class="die-role-tag role-elev" id="dieRoleB">海拔 Elev #</span>
+            <div class="breeze-controls" id="breezeControlsB">
+              <button class="btn-breeze" id="btnBreezeBMinus" title="Wild Breeze -1">-1</button>
+              <button class="btn-breeze" id="btnBreezeBPlus" title="Wild Breeze +1">+1</button>
+            </div>
           </div>
         </div>
 
         <div class="options-title" id="optionsTitle">Select your Biome & Elevation Assignment</div>
+        <div class="doubles-badge" id="doublesBadge">✨ 雙倍相同點數！兩種指派結果相同 (Doubles!)</div>
         <div class="options-container" id="optionsContainer">
           <div class="option-card" id="optCardA">
             <span class="badge-icon" id="optIconA">🌲</span>
@@ -683,6 +1030,7 @@
               <span class="option-biome" id="optBiomeA">Forest</span>
               <span class="option-elev" id="optElevA">Elevation 5</span>
             </div>
+            <span class="option-best-tag" id="optBestA">+0 pts</span>
           </div>
           <div class="option-card" id="optCardB">
             <span class="badge-icon" id="optIconB">🌸</span>
@@ -690,6 +1038,7 @@
               <span class="option-biome" id="optBiomeB">Meadow</span>
               <span class="option-elev" id="optElevB">Elevation 2</span>
             </div>
+            <span class="option-best-tag" id="optBestB">+0 pts</span>
           </div>
         </div>
       </div>
@@ -809,7 +1158,7 @@
       </div>
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-        <a href="manual.html" target="_blank" style="font-size: 0.9rem; color: var(--accent); font-weight: 700; text-decoration: underline;">📖 查看完整官方說明書與圖解 (Official Rulebook)</a>
+        <a href="manual.html" target="_blank" id="rulesManualLink" style="font-size: 0.9rem; color: var(--accent); font-weight: 700; text-decoration: underline;">📖 查看完整官方說明書與圖解 (Official Rulebook)</a>
         <button id="btnCloseRules" class="btn-primary">Got it, let's play!</button>
       </div>
     </div>
@@ -832,9 +1181,10 @@
         <!-- Filled by JS -->
       </div>
 
-      <div style="display: flex; gap: 10px; justify-content: center;">
-        <button id="btnPlayAgain" class="btn-primary" style="padding: 10px 20px; font-size: 1rem;">🌱 Play New Expedition</button>
-        <button id="btnCloseEndModal">Close & Inspect Valley</button>
+      <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+        <button id="btnPlayAgain" class="btn-primary" style="padding: 10px 18px; font-size: 0.95rem;">🌱 Play New Expedition</button>
+        <button id="btnUndoEndModal" style="padding: 10px 14px; font-size: 0.9rem;">↩ Undo Last Move</button>
+        <button id="btnCloseEndModal" style="padding: 10px 14px; font-size: 0.9rem;">Close & Inspect Valley</button>
       </div>
     </div>
   </div>
@@ -844,14 +1194,17 @@
     class SoundFX {
       constructor() {
         this.ctx = null;
+        this.muted = false;
       }
       init() {
+        if (this.muted) return;
         if (!this.ctx) {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (AudioContext) this.ctx = new AudioContext();
         }
       }
       playRoll() {
+        if (this.muted) return;
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
@@ -868,23 +1221,26 @@
           osc.stop(now + i * 0.08 + 0.06);
         }
       }
-      playPlace() {
+      playPlace(bonusPts = 0) {
+        if (this.muted) return;
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        const baseFreq = 440 + Math.min(bonusPts * 25, 300);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + 0.14);
         gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.12);
+        osc.stop(now + 0.14);
       }
       playUndo() {
+        if (this.muted) return;
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
@@ -901,6 +1257,7 @@
         osc.stop(now + 0.15);
       }
       playFanfare() {
+        if (this.muted) return;
         this.init();
         if (!this.ctx) return;
         const notes = [523.25, 659.25, 783.99, 1046.50];
@@ -931,21 +1288,46 @@
       en: {
         appTitle: "Verdant Valley",
         appTagline: "Roll-and-Write Strategy Game (16 Rounds)",
-        btnPrintSheet: "🖨️ Print Game Sheets",
+        btnPrintSheet: "🖨️ Print Sheet",
+        btnManualLink: "📖 Rulebook",
+        rulesManualLink: "📖 View Full Illustrated Rulebook (Manual)",
+        btnTutorial: "🎓 Interactive Tutorial",
         btnLang: "🌐 繁體中文",
-        btnRules: "📖 Rules & Scoring",
+        btnRules: "ℹ️ Quick Rules",
         btnHint: "💡 AI Hint",
         btnUndo: "↩ Undo Move",
         btnRestart: "🔄 Restart",
         roundLabel: (r, max) => `Round ${r} / ${max}`,
         statusInitial: "Roll the dice to begin!",
-        statusRolled: "Choose an option and click an adjacent highlighted plot!",
+        statusRolled: "Choose Option A or B, then hover & click an adjacent green plot!",
         statusNextRound: "Roll the dice for the next season!",
         statusUndone: "Move undone. Choose your placement!",
         statusFinished: (score, rank) => `🎉 Game Finished! Final Score: ${score} pts (${rank})`,
-        statusHint: (opt, r, c) => `💡 AI suggests Option ${opt} at Row ${r}, Col ${c}!`,
+        statusHint: (opt, r, c, pts) => `💡 AI suggests Option ${opt} at Row ${r}, Col ${c} (${pts >= 0 ? '+' + pts : pts} pts)!`,
+        statusPreview: (r, c, delta, details) => `📍 Preview (R${r}, ${c}): ${delta >= 0 ? '+' + delta : delta} pts ${details}`,
+        statusBreezeUsed: (dieName, val) => `🍃 Wild Breeze used! ${dieName} adjusted to ${val}.`,
+        statusWinterSpawn: (r, c) => `❄️ Harsh Winter! A frozen glacier blocked Row ${r}, Col ${c}!`,
         dieA: "Die A",
         dieB: "Die B",
+        roleBiome: "🗺️ Biome",
+        roleElev: "⛰️ Elev #",
+        doublesText: "✨ Doubles Rolled! Both assignments give the same tile.",
+        bestDeltaTag: (pts) => `Best +${pts} pts`,
+        modeStandard: "🌿 Standard",
+        modeBreeze: "🍃 Wild Breeze (±1)",
+        modeWinter: "❄️ Harsh Winter",
+        modeInfo_standard: "Classic Rules • 16 Seasons",
+        modeInfo_breeze: (left) => `Wild Breeze: ${left}x ±1 die pip adjustment remaining`,
+        modeInfo_winter: "Harsh Winter: Round 9 spawns a frozen obstacle tile (❄️)",
+        tutStepBadge: (s) => `🎓 Interactive Guide (Step ${s}/4)`,
+        tutClose: "✕ Close Guide",
+        tutPrev: "◀ Prev",
+        tutNext: "Next ▶",
+        tutSubHint: "💡 Tip: Follow the glowing green highlight or click Next!",
+        tutStep1: "<strong>Step 1 — Roll the Dice:</strong> Click <strong>🎲 Roll Dice</strong> (or press Space). Each of the 16 seasons uses 2 six-sided dice.",
+        tutStep2: "<strong>Step 2 — Assign Biome & Elevation:</strong> One die chooses the <strong>Biome</strong> (1-2 🌲Forest, 3-4 💧River, 5 🌸Meadow, 6 ⛰️Mountain) and the other sets its <strong>Elevation (1–6)</strong>. Click Option A or B to compare!",
+        tutStep3: "<strong>Step 3 — Hover to Preview Points & Place:</strong> Hover over any green valid plot on the 5×5 map to see a live <strong>+Points preview</strong>! Round 1 can go anywhere; Rounds 2–16 must touch an existing tile.",
+        tutStep4: "<strong>Step 4 — Why Elevation & Synergies Matter:</strong> ⛰️ Mountains score their Elevation (+4 Lonely Peak if 5–6 & isolated), and 💧 Rivers score <strong>+2 Downhill Flow (🌊)</strong> when touching a Mountain or higher-elevation River!",
         btnRoll: "🎲 Roll Dice",
         optionsTitle: "Select your Biome & Elevation Assignment",
         elevationLabel: (e) => `Elevation ${e}`,
@@ -953,6 +1335,7 @@
         biome_River: "River",
         biome_Meadow: "Meadow",
         biome_Mountain: "Mountain",
+        biome_Frozen: "Glacier",
         scorecardHeading: "Live Scorecard",
         forestTitle: "🌲 Forest Clusters",
         forestSubtext: "Groups of 2/3/4+ (4 / 8 / 13+ pts)",
@@ -973,8 +1356,8 @@
         strategyHeading: "Quick Strategy Tips",
         tip1: "• <strong>Round 1:</strong> You may place anywhere. A central plot leaves more adjacent options!",
         tip2: "• <strong>Adjacency:</strong> Every placement from Round 2 onward must touch an existing tile.",
-        tip3: "• <strong>Rivers + Flora:</strong> Rivers flourish when bordering Forests and Meadows.",
-        tip4: "• <strong>Lonely Mountains:</strong> Place high-elevation mountains away from other mountains for the +4 peak bonus!",
+        tip3: "• <strong>Downhill Rivers (🌊):</strong> Rivers get +2 pts when touching a Mountain or higher-elevation River, plus +2 per adjacent Forest/Meadow.",
+        tip4: "• <strong>Lonely Peaks (👑):</strong> Place 5–6 elevation mountains away from other mountains for the +4 peak bonus!",
         rulesTitle: "📖 How to Play Verdant Valley",
         rulesIntro: "You are planning an uncharted valley landscape over 16 seasons. Roll two dice, assign one to a Biome and one to its Elevation, and expand your territory!",
         rule1Title: "🎲 1. Dice Allocation",
@@ -990,6 +1373,7 @@
         endSubtitle: "All 16 seasons have passed and your valley thrives.",
         finalScoreLabel: "Final Valley Score",
         btnPlayAgain: "🌱 Play New Expedition",
+        btnUndoEndModal: "↩ Undo Last Move",
         btnCloseEndModal: "Close & Inspect Valley",
         confirmRestart: "Are you sure you want to restart the valley?",
         alertHint: "Please roll the dice first to get an AI hint!",
@@ -1003,27 +1387,53 @@
         appTitle: "翠綠之谷",
         appTagline: "自然拓荒擲寫桌遊（共 16 季）",
         btnPrintSheet: "🖨️ 列印實體紙本",
+        btnManualLink: "📖 完整說明書",
+        rulesManualLink: "📖 查看完整官方說明書與圖解 (Official Rulebook)",
+        btnTutorial: "🎓 互動教學",
         btnLang: "🌐 English",
-        btnRules: "📖 規則與計分說明",
+        btnRules: "ℹ️ 快速規則",
         btnHint: "💡 AI 建議提示",
         btnUndo: "↩ 復原上一步",
         btnRestart: "🔄 重新開始",
         roundLabel: (r, max) => `第 ${r} / ${max} 季`,
         statusInitial: "擲骰子以開啟拓荒！",
-        statusRolled: "選擇一項配置，並點擊相鄰的高亮地塊！",
+        statusRolled: "選擇 A 或 B 配置，將滑鼠移至綠色地塊即可預覽得分並點擊放置！",
         statusNextRound: "擲骰子進入下一季！",
         statusUndone: "已復原上一步，請重新選擇配置與位置！",
         statusFinished: (score, rank) => `🎉 拓荒圓滿完成！最終得分：${score} 分（${rank}）`,
-        statusHint: (opt, r, c) => `💡 AI 建議選擇配置 ${opt}，放置於第 ${r} 列、第 ${c} 行！`,
+        statusHint: (opt, r, c, pts) => `💡 AI 建議選擇配置 ${opt}，放置於第 ${r} 列、第 ${c} 行（預估 ${pts >= 0 ? '+' + pts : pts} 分）！`,
+        statusPreview: (r, c, delta, details) => `📍 放置預覽 (第${r}列, ${c}行)：總分 ${delta >= 0 ? '+' + delta : delta} 分 ${details}`,
+        statusBreezeUsed: (dieName, val) => `🍃 已發動「微風奇蹟」！${dieName} 點數調整為 ${val}。`,
+        statusWinterSpawn: (r, c) => `❄️ 嚴冬降臨！第 ${r} 列、第 ${c} 行結成了冰川障礙（❄️）！`,
         dieA: "骰子 A",
         dieB: "骰子 B",
+        roleBiome: "🗺️ 決定地貌",
+        roleElev: "⛰️ 決定海拔 #",
+        doublesText: "✨ 雙倍相同點數！兩種指派組合結果相同",
+        bestDeltaTag: (pts) => `最高 +${pts} 分`,
+        modeStandard: "🌿 標準模式",
+        modeBreeze: "🍃 微風奇蹟 (±1)",
+        modeWinter: "❄️ 嚴冬考驗",
+        modeInfo_standard: "經典規則 • 16 季自然拓荒",
+        modeInfo_breeze: (left) => `微風奇蹟：整局可微調骰子 ±1 點（剩餘 ${left} 次）`,
+        modeInfo_winter: "嚴冬考驗：第 9 季開始時將生成 1 格冰川路障（❄️）",
+        tutStepBadge: (s) => `🎓 互動新手教學 (步驟 ${s}/4)`,
+        tutClose: "✕ 關閉教學",
+        tutPrev: "◀ 上一步",
+        tutNext: "下一步 ▶",
+        tutSubHint: "💡 提示：直接跟著綠色發光框操作，或點擊「下一步」瀏覽！",
+        tutStep1: "<strong>步驟 1 — 擲出雙骰：</strong>點擊下方「<strong>🎲 擲骰子</strong>」（或按空白鍵）。遊戲共進行 16 個季節，每季皆由擲兩顆六面骰開始。",
+        tutStep2: "<strong>步驟 2 — 自由指派地貌與海拔：</strong>一顆骰子決定<strong>地貌種類</strong>（1-2 🌲森林、3-4 💧河流、5 🌸草甸、6 ⛰️山巒），另一顆決定其<strong>海拔高度 (1–6)</strong>。點擊「選項 A」或「選項 B」可比較兩種組合的最高得分！",
+        tutStep3: "<strong>步驟 3 — 滑鼠懸停預覽分數並放置：</strong>將滑鼠移到 5×5 地圖的綠色高亮格子上，會即時顯示<strong>「+幾分」預覽</strong>！第 1 季可放任意格；第 2–16 季須與已有地塊上下左右相鄰。",
+        tutStep4: "<strong>步驟 4 — 海拔高度與生態共鳴秘訣：</strong>為什麼海拔數字 (#1–6) 很重要？<br>① ⛰️ <strong>山巒</strong>直接獲得海拔分數（5–6 級且四周無其他山巒再加 <strong>+4 孤峰獎 👑</strong>）；<br>② 💧 <strong>河流</strong>若緊鄰山巒或海拔更高的河流，可獲得 <strong>+2 順流加分 🌊</strong>！",
         btnRoll: "🎲 擲骰子",
-        optionsTitle: "選擇地貌與海拔組合",
+        optionsTitle: "選擇地貌與海拔組合（點擊切換 A / B）",
         elevationLabel: (e) => `海拔 ${e}`,
         biome_Forest: "森林",
         biome_River: "河流",
         biome_Meadow: "草甸",
         biome_Mountain: "山巒",
+        biome_Frozen: "冰川",
         scorecardHeading: "即時計分板",
         forestTitle: "🌲 森林聚落",
         forestSubtext: "相連 2/3/4+ 格（得 4 / 8 / 13+ 分）",
@@ -1044,8 +1454,8 @@
         strategyHeading: "快速拓荒提示",
         tip1: "• <strong>第 1 季：</strong> 可自由放置於 25 格任一處。佔據中心能為後續拓展保留更多相鄰位置！",
         tip2: "• <strong>相鄰規則：</strong> 從第 2 季開始，新地塊必須與至少一個已有地塊上下左右相鄰。",
-        tip3: "• <strong>河流滋養：</strong> 河流鄰接森林與草甸能獲得大量滋養加分。",
-        tip4: "• <strong>孤立高峰：</strong> 將 5-6 級高山單獨放置（周圍無其他山巒），可獲得 +4 分獨峰獎勵！",
+        tip3: "• <strong>順流與滋養 (🌊)：</strong> 河流緊鄰山巒或更高海拔河流得 +2 順流分，緊鄰森林與草甸每格再 +2 分。",
+        tip4: "• <strong>孤立高峰 (👑)：</strong> 將 5-6 級高山單獨放置（周圍無其他山巒），可獲得 +4 分獨峰獎勵！",
         rulesTitle: "📖 翠綠之谷 遊戲規則與計分",
         rulesIntro: "在 16 個季節中規劃未知的山谷景觀。每輪擲出兩顆骰子，分別指定為「地貌」與「海拔」，逐步拓荒你的自然領地！",
         rule1Title: "🎲 1. 骰子分配",
@@ -1061,6 +1471,7 @@
         endSubtitle: "16 個季節皆已度過，你的山谷生機盎然！",
         finalScoreLabel: "最終山谷總分",
         btnPlayAgain: "🌱 開啟全新探索",
+        btnUndoEndModal: "↩ 悔棋最後一步",
         btnCloseEndModal: "關閉並檢視山谷地貌",
         confirmRestart: "確定要重新開始拓荒山谷嗎？",
         alertHint: "請先擲骰子，才能為你計算 AI 建議！",
@@ -1072,7 +1483,7 @@
       }
     };
 
-    let currentLang = 'zh'; // Default to Traditional Chinese as requested!
+    let currentLang = 'zh';
     try {
       const savedLang = localStorage.getItem('vv_lang');
       if (savedLang && (savedLang === 'en' || savedLang === 'zh')) {
@@ -1101,13 +1512,26 @@
     let dieValA = 1;
     let dieValB = 1;
     let hasRolled = false;
+    let isRolling = false;
     let selectedOptionIndex = 0; // 0 for Option A, 1 for Option B
     let grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
-    let history = []; // array of { r, c, biome, elevation, round, dieA, dieB, optionIndex }
+    let history = [];
     let gameEnded = false;
+
+    // Game Mode & Tutorial State
+    let gameMode = 'standard'; // 'standard' | 'breeze' | 'winter'
+    let breezeTokens = 0;
+    let breezeUsedThisTurn = null; // { die: 'A'|'B', delta: 1|-1 }
+    let tutorialActive = false;
+    let tutorialStep = 1;
+    let lastScoreBreakdown = { forest: 0, river: 0, meadow: 0, mountain: 0, harmony: 0, total: 0 };
 
     // Elements
     const btnPrintSheet = document.getElementById('btnPrintSheet');
+    const btnManualLink = document.getElementById('btnManualLink');
+    const rulesManualLink = document.getElementById('rulesManualLink');
+    const btnTutorial = document.getElementById('btnTutorial');
+    const btnSound = document.getElementById('btnSound');
     const btnLang = document.getElementById('btnLang');
     const appTitle = document.getElementById('appTitle');
     const appTagline = document.getElementById('appTagline');
@@ -1117,6 +1541,8 @@
     const statusMessage = document.getElementById('statusMessage');
     const dieLabelA = document.getElementById('dieLabelA');
     const dieLabelB = document.getElementById('dieLabelB');
+    const dieRoleA = document.getElementById('dieRoleA');
+    const dieRoleB = document.getElementById('dieRoleB');
     const dieAEl = document.getElementById('dieA');
     const dieBEl = document.getElementById('dieB');
     const btnRoll = document.getElementById('btnRoll');
@@ -1126,8 +1552,30 @@
     const btnRules = document.getElementById('btnRules');
     const btnCloseRules = document.getElementById('btnCloseRules');
     const rulesModal = document.getElementById('rulesModal');
+    const confettiContainer = document.getElementById('confettiContainer');
+
+    const tutorialBanner = document.getElementById('tutorialBanner');
+    const tutorialStepBadge = document.getElementById('tutorialStepBadge');
+    const tutorialBodyText = document.getElementById('tutorialBodyText');
+    const tutorialSubHint = document.getElementById('tutorialSubHint');
+    const btnCloseTutorial = document.getElementById('btnCloseTutorial');
+    const btnPrevTutorial = document.getElementById('btnPrevTutorial');
+    const btnNextTutorial = document.getElementById('btnNextTutorial');
+
+    const modeStandard = document.getElementById('modeStandard');
+    const modeBreeze = document.getElementById('modeBreeze');
+    const modeWinter = document.getElementById('modeWinter');
+    const modeInfoTag = document.getElementById('modeInfoTag');
+    const breezeControlsA = document.getElementById('breezeControlsA');
+    const breezeControlsB = document.getElementById('breezeControlsB');
+    const btnBreezeAMinus = document.getElementById('btnBreezeAMinus');
+    const btnBreezeAPlus = document.getElementById('btnBreezeAPlus');
+    const btnBreezeBMinus = document.getElementById('btnBreezeBMinus');
+    const btnBreezeBPlus = document.getElementById('btnBreezeBPlus');
 
     const optionsTitle = document.getElementById('optionsTitle');
+    const doublesBadge = document.getElementById('doublesBadge');
+    const optionsContainer = document.getElementById('optionsContainer');
     const optCardA = document.getElementById('optCardA');
     const optCardB = document.getElementById('optCardB');
     const optIconA = document.getElementById('optIconA');
@@ -1136,6 +1584,8 @@
     const optBiomeB = document.getElementById('optBiomeB');
     const optElevA = document.getElementById('optElevA');
     const optElevB = document.getElementById('optElevB');
+    const optBestA = document.getElementById('optBestA');
+    const optBestB = document.getElementById('optBestB');
 
     const scorecardHeading = document.getElementById('scorecardHeading');
     const scoreTotal = document.getElementById('scoreTotal');
@@ -1182,10 +1632,14 @@
     const modalFinalRank = document.getElementById('modalFinalRank');
     const modalScoreSummary = document.getElementById('modalScoreSummary');
     const btnPlayAgain = document.getElementById('btnPlayAgain');
+    const btnUndoEndModal = document.getElementById('btnUndoEndModal');
     const btnCloseEndModal = document.getElementById('btnCloseEndModal');
 
     function applyLanguage() {
       if (btnPrintSheet) btnPrintSheet.innerText = t('btnPrintSheet');
+      if (btnManualLink) btnManualLink.innerText = t('btnManualLink');
+      if (rulesManualLink) rulesManualLink.innerText = t('rulesManualLink');
+      if (btnTutorial) btnTutorial.innerText = t('btnTutorial');
       if (btnLang) btnLang.innerText = t('btnLang');
       if (appTitle) appTitle.innerText = t('appTitle');
       if (appTagline) appTagline.innerText = t('appTagline');
@@ -1194,10 +1648,16 @@
       if (btnUndo) btnUndo.innerText = t('btnUndo');
       if (btnRestart) btnRestart.innerText = t('btnRestart');
 
+      if (modeStandard) modeStandard.innerText = t('modeStandard');
+      if (modeBreeze) modeBreeze.innerText = t('modeBreeze');
+      if (modeWinter) modeWinter.innerText = t('modeWinter');
+      updateModeUI();
+
       if (dieLabelA) dieLabelA.innerText = t('dieA');
       if (dieLabelB) dieLabelB.innerText = t('dieB');
       if (btnRoll) btnRoll.innerText = t('btnRoll');
       if (optionsTitle) optionsTitle.innerText = t('optionsTitle');
+      if (doublesBadge) doublesBadge.innerText = t('doublesText');
 
       if (scorecardHeading) scorecardHeading.innerText = t('scorecardHeading');
       if (forestTitleEl) forestTitleEl.innerText = t('forestTitle');
@@ -1234,12 +1694,14 @@
       if (endSubtitleEl) endSubtitleEl.innerText = t('endSubtitle');
       if (finalScoreLabelEl) finalScoreLabelEl.innerText = t('finalScoreLabel');
       if (btnPlayAgain) btnPlayAgain.innerText = t('btnPlayAgain');
+      if (btnUndoEndModal) btnUndoEndModal.innerText = t('btnUndoEndModal');
       if (btnCloseEndModal) btnCloseEndModal.innerText = t('btnCloseEndModal');
 
-      // Refresh dynamic displays
+      updateTutorialUI();
       updateTurnDisplay();
       updateOptionCards();
       updateScores();
+      updateGridHighlights();
       if (!hasRolled && history.length === 0) {
         statusMessage.innerText = t('statusInitial');
       } else if (!hasRolled) {
@@ -1255,6 +1717,141 @@
       applyLanguage();
     }
     if (btnLang) btnLang.addEventListener('click', toggleLanguage);
+
+    // Sound Toggle
+    if (btnSound) {
+      btnSound.addEventListener('click', () => {
+        sound.muted = !sound.muted;
+        btnSound.innerText = sound.muted ? '🔇' : '🔊';
+      });
+    }
+
+    // Interactive Tutorial System
+    function openTutorial(step = 1) {
+      tutorialActive = true;
+      tutorialStep = step;
+      if (tutorialBanner) tutorialBanner.classList.add('open');
+      updateTutorialUI();
+    }
+
+    function closeTutorial() {
+      tutorialActive = false;
+      if (tutorialBanner) tutorialBanner.classList.remove('open');
+      clearTutorialSpotlights();
+      try { localStorage.setItem('vv_tutorial_seen', '1'); } catch(e) {}
+    }
+
+    function clearTutorialSpotlights() {
+      [btnRoll, optionsContainer, gridBoard].forEach(el => {
+        if (el && el.classList) el.classList.remove('tutorial-spotlight');
+      });
+    }
+
+    function updateTutorialUI() {
+      if (!tutorialBanner) return;
+      if (tutorialStepBadge) tutorialStepBadge.innerText = t('tutStepBadge', tutorialStep);
+      if (btnCloseTutorial) btnCloseTutorial.innerText = t('tutClose');
+      if (btnPrevTutorial) {
+        btnPrevTutorial.innerText = t('tutPrev');
+        btnPrevTutorial.disabled = tutorialStep <= 1;
+      }
+      if (btnNextTutorial) {
+        btnNextTutorial.innerText = tutorialStep >= 4 ? t('tutClose') : t('tutNext');
+      }
+      if (tutorialSubHint) tutorialSubHint.innerText = t('tutSubHint');
+      if (tutorialBodyText) {
+        tutorialBodyText.innerHTML = t(`tutStep${tutorialStep}`);
+      }
+
+      clearTutorialSpotlights();
+      if (!tutorialActive) return;
+      if (tutorialStep === 1 && btnRoll) btnRoll.classList.add('tutorial-spotlight');
+      else if (tutorialStep === 2 && optionsContainer) optionsContainer.classList.add('tutorial-spotlight');
+      else if (tutorialStep === 3 && gridBoard) gridBoard.classList.add('tutorial-spotlight');
+    }
+
+    if (btnTutorial) {
+      btnTutorial.addEventListener('click', () => {
+        if (tutorialActive) closeTutorial();
+        else openTutorial(hasRolled ? 2 : 1);
+      });
+    }
+    if (btnCloseTutorial) btnCloseTutorial.addEventListener('click', closeTutorial);
+    if (btnPrevTutorial) {
+      btnPrevTutorial.addEventListener('click', () => {
+        if (tutorialStep > 1) { tutorialStep--; updateTutorialUI(); }
+      });
+    }
+    if (btnNextTutorial) {
+      btnNextTutorial.addEventListener('click', () => {
+        if (tutorialStep < 4) { tutorialStep++; updateTutorialUI(); }
+        else closeTutorial();
+      });
+    }
+
+    // Game Mode / Variants System
+    function setGameMode(mode) {
+      if (history.length > 0 && mode !== gameMode) {
+        if (!confirm(t('confirmRestart'))) return;
+        gameMode = mode;
+        restartGame(true);
+        return;
+      }
+      gameMode = mode;
+      breezeTokens = (gameMode === 'breeze') ? 1 : 0;
+      breezeUsedThisTurn = null;
+      updateModeUI();
+    }
+
+    function updateModeUI() {
+      if (modeStandard) modeStandard.classList.toggle('active', gameMode === 'standard');
+      if (modeBreeze) modeBreeze.classList.toggle('active', gameMode === 'breeze');
+      if (modeWinter) modeWinter.classList.toggle('active', gameMode === 'winter');
+
+      if (modeInfoTag) {
+        if (gameMode === 'standard') modeInfoTag.innerText = t('modeInfo_standard');
+        else if (gameMode === 'breeze') modeInfoTag.innerText = t('modeInfo_breeze', breezeTokens);
+        else if (gameMode === 'winter') modeInfoTag.innerText = t('modeInfo_winter');
+      }
+
+      const showBreeze = (gameMode === 'breeze' && hasRolled && breezeTokens > 0 && !gameEnded);
+      if (breezeControlsA) breezeControlsA.classList.toggle('visible', showBreeze);
+      if (breezeControlsB) breezeControlsB.classList.toggle('visible', showBreeze);
+      if (btnBreezeAMinus) btnBreezeAMinus.disabled = dieValA <= 1;
+      if (btnBreezeAPlus) btnBreezeAPlus.disabled = dieValA >= 6;
+      if (btnBreezeBMinus) btnBreezeBMinus.disabled = dieValB <= 1;
+      if (btnBreezeBPlus) btnBreezeBPlus.disabled = dieValB >= 6;
+    }
+
+    function adjustDieWithBreeze(die, delta) {
+      if (gameMode !== 'breeze' || !hasRolled || breezeTokens <= 0 || gameEnded) return;
+      if (die === 'A') {
+        const next = dieValA + delta;
+        if (next < 1 || next > 6) return;
+        dieValA = next;
+        if (dieAEl) dieAEl.dataset.val = dieValA;
+      } else {
+        const next = dieValB + delta;
+        if (next < 1 || next > 6) return;
+        dieValB = next;
+        if (dieBEl) dieBEl.dataset.val = dieValB;
+      }
+      breezeTokens--;
+      breezeUsedThisTurn = { die, delta };
+      sound.playPlace(4);
+      updateModeUI();
+      updateOptionCards();
+      updateGridHighlights();
+      statusMessage.innerText = t('statusBreezeUsed', die === 'A' ? t('dieA') : t('dieB'), die === 'A' ? dieValA : dieValB);
+    }
+
+    if (modeStandard) modeStandard.addEventListener('click', () => setGameMode('standard'));
+    if (modeBreeze) modeBreeze.addEventListener('click', () => setGameMode('breeze'));
+    if (modeWinter) modeWinter.addEventListener('click', () => setGameMode('winter'));
+    if (btnBreezeAMinus) btnBreezeAMinus.addEventListener('click', () => adjustDieWithBreeze('A', -1));
+    if (btnBreezeAPlus) btnBreezeAPlus.addEventListener('click', () => adjustDieWithBreeze('A', 1));
+    if (btnBreezeBMinus) btnBreezeBMinus.addEventListener('click', () => adjustDieWithBreeze('B', -1));
+    if (btnBreezeBPlus) btnBreezeBPlus.addEventListener('click', () => adjustDieWithBreeze('B', 1));
 
     // Initialize Grid UI
     function initGridUI() {
@@ -1276,13 +1873,11 @@
 
       // Rows
       for (let r = 0; r < GRID_SIZE; r++) {
-        // Row number header
         const rowHeader = document.createElement('div');
         rowHeader.className = 'grid-header-cell';
         rowHeader.innerText = (r + 1).toString();
         gridBoard.appendChild(rowHeader);
 
-        // Cells
         for (let c = 0; c < GRID_SIZE; c++) {
           const cell = document.createElement('div');
           cell.className = 'board-cell';
@@ -1290,6 +1885,8 @@
           cell.dataset.r = r;
           cell.dataset.c = c;
           cell.addEventListener('click', () => handleCellClick(r, c));
+          cell.addEventListener('mouseenter', () => handleCellHover(r, c));
+          cell.addEventListener('mouseleave', () => handleCellLeave());
           gridBoard.appendChild(cell);
         }
       }
@@ -1321,7 +1918,6 @@
     // Get list of valid spots
     function getValidSpots() {
       if (history.length === 0) {
-        // Any empty spot
         const spots = [];
         for (let r = 0; r < GRID_SIZE; r++) {
           for (let c = 0; c < GRID_SIZE; c++) {
@@ -1334,7 +1930,7 @@
       const validSet = new Set();
       for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
-          if (grid[r][c]) {
+          if (grid[r][c] && grid[r][c].biome !== 'Frozen') {
             for (const [nr, nc] of getNeighbors(r, c)) {
               if (!grid[nr][nc]) {
                 validSet.add(`${nr},${nc}`);
@@ -1347,14 +1943,58 @@
       return Array.from(validSet).map(s => s.split(',').map(Number));
     }
 
-    // Update Valid Cell Highlights
+    // Compute exact point delta if placing {biome, elevation} at (r, c)
+    function simulatePlacementDelta(r, c, biome, elevation) {
+      if (grid[r][c] !== null) return { delta: 0, breakdownDelta: {} };
+      const before = calculateScore();
+      grid[r][c] = { biome, elevation };
+      const after = calculateScore();
+      grid[r][c] = null;
+
+      return {
+        delta: after.total - before.total,
+        forest: after.forest - before.forest,
+        river: after.river - before.river,
+        meadow: after.meadow - before.meadow,
+        mountain: after.mountain - before.mountain,
+        harmony: after.harmony - before.harmony
+      };
+    }
+
+    function handleCellHover(r, c) {
+      if (!hasRolled || gameEnded || grid[r][c] !== null) return;
+      const cellEl = document.getElementById(`cell-${r}-${c}`);
+      if (!cellEl || !cellEl.classList.contains('valid-target')) return;
+
+      const opts = getOptions();
+      const chosen = opts[selectedOptionIndex];
+      const sim = simulatePlacementDelta(r, c, chosen.biome, chosen.elevation);
+      const parts = [];
+      if (sim.forest) parts.push(`🌲${sim.forest > 0 ? '+' + sim.forest : sim.forest}`);
+      if (sim.river) parts.push(`💧${sim.river > 0 ? '+' + sim.river : sim.river}`);
+      if (sim.meadow) parts.push(`🌸${sim.meadow > 0 ? '+' + sim.meadow : sim.meadow}`);
+      if (sim.mountain) parts.push(`⛰️${sim.mountain > 0 ? '+' + sim.mountain : sim.mountain}`);
+      if (sim.harmony) parts.push(`📐+${sim.harmony}`);
+      const detailStr = parts.length > 0 ? `[${parts.join(', ')}]` : '';
+      const colName = ['A', 'B', 'C', 'D', 'E'][c];
+      statusMessage.innerText = t('statusPreview', r + 1, colName, sim.delta, detailStr);
+    }
+
+    function handleCellLeave() {
+      if (hasRolled && !gameEnded) {
+        statusMessage.innerText = t('statusRolled');
+      }
+    }
+
+    // Update Valid Cell Highlights & Live Hover Point Previews
     function updateGridHighlights() {
       const opts = getOptions();
       const chosen = opts[selectedOptionIndex];
 
       document.querySelectorAll('.board-cell').forEach(cell => {
-        cell.classList.remove('valid-target', 'hint-target');
+        cell.classList.remove('valid-target', 'hint-target', 'zero-delta');
         cell.removeAttribute('data-preview-icon');
+        cell.removeAttribute('data-preview-pts');
       });
 
       if (!hasRolled || gameEnded) return;
@@ -1365,20 +2005,40 @@
         if (cellEl) {
           cellEl.classList.add('valid-target');
           cellEl.setAttribute('data-preview-icon', `${chosen.icon} ${chosen.elevation}`);
+          const sim = simulatePlacementDelta(r, c, chosen.biome, chosen.elevation);
+          const ptsLabel = currentLang === 'zh'
+            ? `${sim.delta >= 0 ? '+' + sim.delta : sim.delta} 分`
+            : `${sim.delta >= 0 ? '+' + sim.delta : sim.delta} pts`;
+          cellEl.setAttribute('data-preview-pts', ptsLabel);
+          if (sim.delta <= 0) cellEl.classList.add('zero-delta');
         }
       }
     }
 
     // Roll Dice
     function rollDice() {
-      if (gameEnded) return;
+      if (gameEnded || isRolling) return;
       sound.playRoll();
 
       dieAEl.classList.add('rolling');
       dieBEl.classList.add('rolling');
       btnRoll.disabled = true;
+      breezeUsedThisTurn = null;
+
+      // In browser environment, cycle random faces visually during tumble
+      let tumbleTimer = null;
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function' && typeof setInterval === 'function') {
+        isRolling = true;
+        tumbleTimer = setInterval(() => {
+          dieAEl.dataset.val = Math.floor(Math.random() * 6) + 1;
+          dieBEl.dataset.val = Math.floor(Math.random() * 6) + 1;
+        }, 65);
+      }
 
       setTimeout(() => {
+        if (tumbleTimer) clearInterval(tumbleTimer);
+        isRolling = false;
+
         dieValA = Math.floor(Math.random() * 6) + 1;
         dieValB = Math.floor(Math.random() * 6) + 1;
 
@@ -1388,12 +2048,18 @@
         dieBEl.classList.remove('rolling');
 
         hasRolled = true;
+        updateModeUI();
         updateOptionCards();
         selectOption(0);
         updateGridHighlights();
 
         statusMessage.innerText = t('statusRolled');
-      }, 400);
+
+        if (tutorialActive && tutorialStep === 1) {
+          tutorialStep = 2;
+          updateTutorialUI();
+        }
+      }, 360);
     }
 
     // Get Current Options based on Dice
@@ -1407,6 +2073,17 @@
       ];
     }
 
+    function getBestOptionDelta(opt) {
+      const validSpots = getValidSpots();
+      if (validSpots.length === 0) return 0;
+      let maxDelta = -999;
+      for (const [r, c] of validSpots) {
+        const sim = simulatePlacementDelta(r, c, opt.biome, opt.elevation);
+        if (sim.delta > maxDelta) maxDelta = sim.delta;
+      }
+      return maxDelta === -999 ? 0 : maxDelta;
+    }
+
     function updateOptionCards() {
       const opts = getOptions();
       optIconA.innerText = opts[0].icon;
@@ -1416,17 +2093,85 @@
       optIconB.innerText = opts[1].icon;
       optBiomeB.innerText = t(`biome_${opts[1].biome}`);
       optElevB.innerText = t('elevationLabel', opts[1].elevation);
+
+      if (optBestA) optBestA.innerText = t('bestDeltaTag', getBestOptionDelta(opts[0]));
+      if (optBestB) optBestB.innerText = t('bestDeltaTag', getBestOptionDelta(opts[1]));
+
+      if (doublesBadge) {
+        doublesBadge.classList.toggle('visible', hasRolled && dieValA === dieValB);
+      }
     }
 
     function selectOption(index) {
       selectedOptionIndex = index;
       optCardA.classList.toggle('selected', index === 0);
       optCardB.classList.toggle('selected', index === 1);
+
+      // Update role badges under Die A & Die B
+      if (dieRoleA && dieRoleB) {
+        if (index === 0) {
+          dieRoleA.innerText = t('roleBiome');
+          dieRoleA.className = 'die-role-tag role-biome';
+          dieRoleB.innerText = t('roleElev');
+          dieRoleB.className = 'die-role-tag role-elev';
+        } else {
+          dieRoleA.innerText = t('roleElev');
+          dieRoleA.className = 'die-role-tag role-elev';
+          dieRoleB.innerText = t('roleBiome');
+          dieRoleB.className = 'die-role-tag role-biome';
+        }
+      }
+
       updateGridHighlights();
+
+      if (tutorialActive && tutorialStep === 2 && hasRolled) {
+        tutorialStep = 3;
+        updateTutorialUI();
+      }
     }
 
     optCardA.addEventListener('click', () => selectOption(0));
     optCardB.addEventListener('click', () => selectOption(1));
+
+    // Spawn Floating Score Popup on Cell
+    function spawnFloatingScore(r, c, delta, sim) {
+      const cellEl = document.getElementById(`cell-${r}-${c}`);
+      if (!cellEl || typeof document.createElement !== 'function') return;
+
+      const tags = [];
+      if (delta > 0) {
+        tags.push(currentLang === 'zh' ? `+${delta} 分!` : `+${delta} pts!`);
+      }
+      if (sim.harmony > 0) tags.push(currentLang === 'zh' ? '📐 和諧連線!' : '📐 Line Complete!');
+
+      if (tags.length === 0) return;
+
+      const badge = document.createElement('div');
+      badge.className = 'floating-score';
+      badge.innerText = tags.join(' ');
+      cellEl.appendChild(badge);
+      setTimeout(() => {
+        if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+      }, 1350);
+    }
+
+    // Celebrate with Confetti
+    function triggerConfetti(count = 28) {
+      if (!confettiContainer || typeof document.createElement !== 'function') return;
+      const colors = ['#2e7d32', '#0288d1', '#d81b60', '#f59e0b', '#10b981', '#8b5cf6'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.35}s`;
+        confettiContainer.appendChild(piece);
+        setTimeout(() => {
+          if (piece && piece.parentNode) piece.parentNode.removeChild(piece);
+        }, 3000);
+      }
+    }
 
     // Handle Cell Click
     function handleCellClick(r, c) {
@@ -1439,30 +2184,58 @@
 
       const opts = getOptions();
       const chosen = opts[selectedOptionIndex];
+      const sim = simulatePlacementDelta(r, c, chosen.biome, chosen.elevation);
 
       // Place
       grid[r][c] = { biome: chosen.biome, elevation: chosen.elevation };
-      history.push({
+      const historyEntry = {
         r, c,
         biome: chosen.biome,
         elevation: chosen.elevation,
         round,
         dieValA,
         dieValB,
-        selectedOptionIndex
-      });
+        selectedOptionIndex,
+        breezeUsed: breezeUsedThisTurn,
+        winterSpawn: null
+      };
+      history.push(historyEntry);
 
-      sound.playPlace();
+      sound.playPlace(sim.delta);
 
-      // Render cell
-      renderCell(r, c);
+      // Harsh Winter Variant: At the end of Round 8 (transition to Round 9), spawn 1 frozen obstacle
+      if (gameMode === 'winter' && round === 8) {
+        const adjSpots = getValidSpots();
+        if (adjSpots.length > 0) {
+          const [wr, wc] = adjSpots[Math.floor(Math.random() * adjSpots.length)];
+          grid[wr][wc] = { biome: 'Frozen', elevation: 0 };
+          historyEntry.winterSpawn = { r: wr, c: wc };
+          renderCell(wr, wc, true);
+        }
+      }
+
+      // Render cell & refresh all synergy badges on the board
+      renderCell(r, c, true);
+      refreshAllCellSynergies();
+      spawnFloatingScore(r, c, sim.delta, sim);
+
+      if (sim.harmony > 0) {
+        triggerConfetti(18);
+      }
 
       // Check scoring
-      updateScores();
+      updateScores(true);
 
       // Next turn or game over
       hasRolled = false;
+      breezeUsedThisTurn = null;
       btnUndo.disabled = false;
+      updateModeUI();
+
+      if (tutorialActive && tutorialStep === 3) {
+        tutorialStep = 4;
+        updateTutorialUI();
+      }
 
       if (round >= MAX_ROUNDS) {
         endGame();
@@ -1470,13 +2243,54 @@
         round++;
         updateTurnDisplay();
         btnRoll.disabled = false;
-        statusMessage.innerText = t('statusNextRound');
+        if (historyEntry.winterSpawn) {
+          const colW = ['A', 'B', 'C', 'D', 'E'][historyEntry.winterSpawn.c];
+          statusMessage.innerText = t('statusWinterSpawn', historyEntry.winterSpawn.r + 1, colW);
+        } else {
+          statusMessage.innerText = t('statusNextRound');
+        }
         updateGridHighlights();
       }
     }
 
-    function renderCell(r, c) {
+    function getCellSynergyBadge(r, c) {
+      const cell = grid[r][c];
+      if (!cell) return '';
+      if (cell.biome === 'River') {
+        let hasDownhill = false;
+        for (const [nr, nc] of getNeighbors(r, c)) {
+          const n = grid[nr][nc];
+          if (n && (n.biome === 'Mountain' || (n.biome === 'River' && n.elevation > cell.elevation))) {
+            hasDownhill = true;
+            break;
+          }
+        }
+        if (hasDownhill) return '🌊';
+      } else if (cell.biome === 'Mountain') {
+        const hasAdjMountain = getNeighbors(r, c).some(([nr, nc]) => grid[nr][nc]?.biome === 'Mountain');
+        if (!hasAdjMountain && cell.elevation >= 5) return '👑';
+      } else if (cell.biome === 'Meadow') {
+        const types = new Set();
+        for (const [nr, nc] of getNeighbors(r, c)) {
+          const n = grid[nr][nc];
+          if (n && n.biome !== 'Meadow' && n.biome !== 'Frozen') types.add(n.biome);
+        }
+        if (types.size >= 2) return `✨×${types.size}`;
+      }
+      return '';
+    }
+
+    function refreshAllCellSynergies() {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c]) renderCell(r, c, false);
+        }
+      }
+    }
+
+    function renderCell(r, c, animate = false) {
       const cellEl = document.getElementById(`cell-${r}-${c}`);
+      if (!cellEl) return;
       const data = grid[r][c];
       if (!data) {
         cellEl.className = 'board-cell';
@@ -1484,12 +2298,29 @@
         return;
       }
 
+      if (data.biome === 'Frozen') {
+        cellEl.className = `board-cell filled Frozen${animate ? ' just-placed' : ''}`;
+        cellEl.innerHTML = `
+          <span class="cell-elev">❄️</span>
+          <span class="cell-icon">🧊</span>
+          <span class="cell-round">W8</span>
+        `;
+        return;
+      }
+
       const icon = data.biome === 'Forest' ? '🌲' : data.biome === 'River' ? '💧' : data.biome === 'Meadow' ? '🌸' : '⛰️';
-      cellEl.className = `board-cell filled ${data.biome}`;
+      const rowFull = grid[r].every(x => x !== null && x.biome !== 'Frozen');
+      const colFull = grid.every(rowX => rowX[c] !== null && rowX[c].biome !== 'Frozen');
+      const harmonyClass = (rowFull || colFull) ? ' harmony-complete' : '';
+      const animClass = animate ? ' just-placed' : '';
+      const synergy = getCellSynergyBadge(r, c);
+
+      cellEl.className = `board-cell filled ${data.biome}${harmonyClass}${animClass}`;
       cellEl.innerHTML = `
         <span class="cell-elev">${data.elevation}</span>
         <span class="cell-icon">${icon}</span>
         <span class="cell-round">R${history.find(h => h.r === r && h.c === c)?.round || ''}</span>
+        ${synergy ? `<span class="cell-synergy">${synergy}</span>` : ''}
       `;
     }
 
@@ -1497,6 +2328,7 @@
       roundNumber.innerText = t('roundLabel', round, MAX_ROUNDS);
       for (let i = 1; i <= MAX_ROUNDS; i++) {
         const dot = document.getElementById(`dot-${i}`);
+        if (!dot) continue;
         if (i < round) {
           dot.className = 'dot filled';
         } else if (i === round) {
@@ -1581,7 +2413,7 @@
             const types = new Set();
             for (const [nr, nc] of getNeighbors(r, c)) {
               const n = grid[nr][nc];
-              if (n && n.biome !== 'Meadow') {
+              if (n && n.biome !== 'Meadow' && n.biome !== 'Frozen') {
                 types.add(n.biome);
               }
             }
@@ -1607,12 +2439,12 @@
 
       // 5. Harmony (Filled rows & columns)
       for (let r = 0; r < GRID_SIZE; r++) {
-        if (grid[r].every(c => c !== null)) breakdown.harmony += 4;
+        if (grid[r].every(c => c !== null && c.biome !== 'Frozen')) breakdown.harmony += 4;
       }
       for (let c = 0; c < GRID_SIZE; c++) {
         let colFilled = true;
         for (let r = 0; r < GRID_SIZE; r++) {
-          if (grid[r][c] === null) { colFilled = false; break; }
+          if (grid[r][c] === null || grid[r][c].biome === 'Frozen') { colFilled = false; break; }
         }
         if (colFilled) breakdown.harmony += 4;
       }
@@ -1629,7 +2461,7 @@
       return t('rank_novice');
     }
 
-    function updateScores() {
+    function updateScores(animateChanges = false) {
       const b = calculateScore();
       scoreForest.innerText = b.forest;
       scoreRiver.innerText = b.river;
@@ -1638,14 +2470,48 @@
       scoreHarmony.innerText = b.harmony;
       scoreTotal.innerText = b.total;
       rankTitle.innerText = getRank(b.total);
+
+      if (animateChanges) {
+        document.querySelectorAll('.score-row').forEach(row => {
+          const biome = row.dataset.biome;
+          const cat = row.dataset.category;
+          let bumped = false;
+          if (biome === 'Forest' && b.forest > lastScoreBreakdown.forest) bumped = true;
+          if (biome === 'River' && b.river > lastScoreBreakdown.river) bumped = true;
+          if (biome === 'Meadow' && b.meadow > lastScoreBreakdown.meadow) bumped = true;
+          if (biome === 'Mountain' && b.mountain > lastScoreBreakdown.mountain) bumped = true;
+          if (cat === 'Harmony' && b.harmony > lastScoreBreakdown.harmony) bumped = true;
+          if (bumped) {
+            row.classList.remove('score-bumped');
+            setTimeout(() => row.classList.add('score-bumped'), 10);
+          }
+        });
+      }
+      lastScoreBreakdown = b;
     }
 
-    // Undo Last Move
+    // Undo Last Move (Supports undoing even on Round 16 after game end!)
     function undoMove() {
-      if (history.length === 0 || gameEnded) return;
+      if (history.length === 0) return;
+      if (gameEnded) {
+        gameEnded = false;
+        if (endGameModal) endGameModal.classList.remove('open');
+      }
+
       const last = history.pop();
       grid[last.r][last.c] = null;
       renderCell(last.r, last.c);
+
+      if (last.winterSpawn) {
+        grid[last.winterSpawn.r][last.winterSpawn.c] = null;
+        renderCell(last.winterSpawn.r, last.winterSpawn.c);
+      }
+
+      if (last.breezeUsed) {
+        breezeTokens++;
+      }
+
+      refreshAllCellSynergies();
 
       round = last.round;
       dieValA = last.dieValA;
@@ -1654,6 +2520,7 @@
       dieBEl.dataset.val = dieValB;
       hasRolled = true;
 
+      updateModeUI();
       updateTurnDisplay();
       updateOptionCards();
       selectOption(last.selectedOptionIndex);
@@ -1675,6 +2542,7 @@
 
       const validSpots = getValidSpots();
       const opts = getOptions();
+      const currentTotal = calculateScore().total;
 
       let bestVal = -9999;
       let bestMove = null;
@@ -1682,17 +2550,17 @@
       for (let optIdx = 0; optIdx < opts.length; optIdx++) {
         const { biome, elevation } = opts[optIdx];
         for (const [r, c] of validSpots) {
-          // Temporarily simulate
           grid[r][c] = { biome, elevation };
           const sc = calculateScore().total;
-          
+          const delta = sc - currentTotal;
+
           const distToCenter = Math.abs(r - 2) + Math.abs(c - 2);
           let score = sc * 10 - distToCenter;
           if (biome === 'Mountain' && elevation >= 5) score += 5;
 
           if (score > bestVal) {
             bestVal = score;
-            bestMove = { r, c, optIdx };
+            bestMove = { r, c, optIdx, delta };
           }
           grid[r][c] = null;
         }
@@ -1704,7 +2572,7 @@
         const targetCell = document.getElementById(`cell-${bestMove.r}-${bestMove.c}`);
         if (targetCell) {
           targetCell.classList.add('hint-target');
-          statusMessage.innerText = t('statusHint', bestMove.optIdx === 0 ? 'A' : 'B', bestMove.r + 1, ['A','B','C','D','E'][bestMove.c]);
+          statusMessage.innerText = t('statusHint', bestMove.optIdx === 0 ? 'A' : 'B', bestMove.r + 1, ['A','B','C','D','E'][bestMove.c], bestMove.delta);
         }
       }
     }
@@ -1713,13 +2581,13 @@
     function endGame() {
       gameEnded = true;
       sound.playFanfare();
+      triggerConfetti(42);
       const breakdown = calculateScore();
       const rank = getRank(breakdown.total);
       btnRoll.disabled = true;
       statusMessage.innerText = t('statusFinished', breakdown.total, rank);
       updateGridHighlights();
 
-      // Populate end modal
       modalFinalScore.innerText = breakdown.total;
       modalFinalRank.innerText = rank;
       modalScoreSummary.innerHTML = `
@@ -1744,12 +2612,11 @@
           if (biome && cell.classList.contains(biome)) {
             cell.classList.add('highlight-category');
           } else if (cat === 'Harmony') {
-            // Check completed rows/cols
             const r = parseInt(cell.dataset.r);
             const c = parseInt(cell.dataset.c);
             if (!isNaN(r) && !isNaN(c)) {
-              const rowFull = grid[r].every(x => x !== null);
-              const colFull = grid.every(rowX => rowX[c] !== null);
+              const rowFull = grid[r].every(x => x !== null && x.biome !== 'Frozen');
+              const colFull = grid.every(rowX => rowX[c] !== null && rowX[c].biome !== 'Frozen');
               if (rowFull || colFull) cell.classList.add('highlight-category');
             }
           }
@@ -1782,8 +2649,13 @@
     // End modal events
     btnPlayAgain.addEventListener('click', () => {
       endGameModal.classList.remove('open');
-      restartGame();
+      restartGame(true);
     });
+    if (btnUndoEndModal) {
+      btnUndoEndModal.addEventListener('click', () => {
+        undoMove();
+      });
+    }
     btnCloseEndModal.addEventListener('click', () => {
       endGameModal.classList.remove('open');
     });
@@ -1792,14 +2664,18 @@
     });
 
     // Restart
-    function restartGame() {
-      if (history.length > 0 && !confirm(t('confirmRestart'))) return;
+    function restartGame(skipConfirm = false) {
+      if (!skipConfirm && history.length > 0 && !confirm(t('confirmRestart'))) return;
       round = 1;
       dieValA = 1;
       dieValB = 1;
       hasRolled = false;
+      isRolling = false;
       gameEnded = false;
       history = [];
+      breezeTokens = (gameMode === 'breeze') ? 1 : 0;
+      breezeUsedThisTurn = null;
+      lastScoreBreakdown = { forest: 0, river: 0, meadow: 0, mountain: 0, harmony: 0, total: 0 };
       grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
 
       initGridUI();
@@ -1808,6 +2684,7 @@
       btnRoll.disabled = false;
       btnUndo.disabled = true;
       statusMessage.innerText = t('statusInitial');
+      updateModeUI();
       updateOptionCards();
       selectOption(0);
       updateScores();
@@ -1818,7 +2695,7 @@
     btnRoll.addEventListener('click', rollDice);
     btnUndo.addEventListener('click', undoMove);
     btnHint.addEventListener('click', showHint);
-    btnRestart.addEventListener('click', restartGame);
+    btnRestart.addEventListener('click', () => restartGame(false));
     btnRules.addEventListener('click', () => rulesModal.classList.add('open'));
     btnCloseRules.addEventListener('click', () => rulesModal.classList.remove('open'));
     rulesModal.addEventListener('click', (e) => {
@@ -1829,6 +2706,13 @@
     initGridUI();
     applyLanguage();
     selectOption(0);
+
+    // Auto-open tutorial on first visit in browser
+    try {
+      if (typeof localStorage !== 'undefined' && !localStorage.getItem('vv_tutorial_seen')) {
+        openTutorial(1);
+      }
+    } catch(e) {}
   </script>
 </body>
 </html>
