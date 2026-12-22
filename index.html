@@ -1,1059 +1,165 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verdant Valley — A Roll-and-Write Board Game</title>
-  <style>
-    :root {
-      --bg-cream: #fbf9f4;
-      --card-bg: #ffffff;
-      --text-dark: #2c3e2d;
-      --text-muted: #6b7c6c;
-      --border-color: #d8decb;
-      
-      --c-forest: #2e7d32;
-      --c-forest-bg: #e8f5e9;
-      --c-river: #0288d1;
-      --c-river-bg: #e1f5fe;
-      --c-meadow: #d81b60;
-      --c-meadow-bg: #fce4ec;
-      --c-mountain: #6d4c41;
-      --c-mountain-bg: #efebe9;
-
-      --gold: #f59e0b;
-      --accent: #3b7a57;
-      --shadow: 0 4px 14px rgba(0,0,0,0.08);
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-cream);
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-    }
-
-    header {
-      width: 100%;
-      max-width: 1060px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--border-color);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      font-size: 2rem;
-      background: #e8f5e9;
-      width: 48px;
-      height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      border: 1px solid #c8e6c9;
-    }
-
-    h1 {
-      font-size: 1.6rem;
-      color: #1b4d2e;
-      letter-spacing: -0.5px;
-    }
-
-    .tagline {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border-color);
-      background: white;
-      color: var(--text-dark);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    button:hover:not(:disabled) {
-      background: #f0f4eb;
-      border-color: #bccbb5;
-      transform: translateY(-1px);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    button.btn-primary {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
-      box-shadow: 0 2px 6px rgba(59, 122, 87, 0.3);
-    }
-
-    button.btn-primary:hover:not(:disabled) {
-      background: #2e6044;
-    }
-
-    /* Main Container */
-    .game-container {
-      width: 100%;
-      max-width: 1060px;
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .game-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Left Column: Board & Controls */
-    .play-area {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border-color);
-    }
-
-    /* Turn Bar */
-    .turn-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #eef4e8;
-      border: 1px solid #d4e4cc;
-      border-radius: 10px;
-      padding: 10px 16px;
-    }
-
-    .turn-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 700;
-      color: #2e6044;
-    }
-
-    .round-dots {
-      display: flex;
-      gap: 4px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #cbd9c3;
-    }
-
-    .dot.filled {
-      background: #2e7d32;
-    }
-
-    .dot.current {
-      background: var(--gold);
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4);
-      transform: scale(1.15);
-    }
-
-    /* Dice Section */
-    .dice-section {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-      background: #fafaf5;
-      border: 1px dashed #ced9be;
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .dice-display {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .die-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .die-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
-    }
-
-    .die {
-      width: 58px;
-      height: 58px;
-      background: white;
-      border: 2px solid #333;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      padding: 6px;
-      position: relative;
-      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .die.rolling {
-      animation: diceShake 0.45s ease;
-    }
-
-    @keyframes diceShake {
-      0% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-12deg) scale(1.1); }
-      40% { transform: rotate(14deg) scale(1.1); }
-      60% { transform: rotate(-8deg) scale(1.05); }
-      80% { transform: rotate(6deg) scale(1.05); }
-      100% { transform: rotate(0deg) scale(1); }
-    }
-
-    .pip {
-      width: 9px;
-      height: 9px;
-      background: #222;
-      border-radius: 50%;
-      align-self: center;
-      justify-self: center;
-      display: none;
-    }
-
-    /* Pip Positions for 1-6 */
-    .die[data-val="1"] .p5 { display: block; }
-    .die[data-val="2"] .p1, .die[data-val="2"] .p9 { display: block; }
-    .die[data-val="3"] .p1, .die[data-val="3"] .p5, .die[data-val="3"] .p9 { display: block; }
-    .die[data-val="4"] .p1, .die[data-val="4"] .p3, .die[data-val="4"] .p7, .die[data-val="4"] .p9 { display: block; }
-    .die[data-val="5"] .p1, .die[data-val="5"] .p3, .die[data-val="5"] .p5, .die[data-val="5"] .p7, .die[data-val="5"] .p9 { display: block; }
-    .die[data-val="6"] .p1, .die[data-val="6"] .p3, .die[data-val="6"] .p4, .die[data-val="6"] .p6, .die[data-val="6"] .p7, .die[data-val="6"] .p9 { display: block; }
-
-    /* Choices Cards */
-    .options-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .options-container {
-      display: flex;
-      gap: 12px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .option-card {
-      flex: 1;
-      max-width: 240px;
-      background: white;
-      border: 2px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    .option-card:hover {
-      border-color: var(--accent);
-      background: #f7faf5;
-      transform: translateY(-2px);
-    }
-
-    .option-card.selected {
-      border-color: var(--accent);
-      background: #eef6ed;
-      box-shadow: 0 0 0 3px rgba(59, 122, 87, 0.25);
-    }
-
-    .option-card .badge-icon {
-      font-size: 1.8rem;
-    }
-
-    .option-card .option-details {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .option-card .option-biome {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .option-card .option-elev {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    /* Grid Area */
-    .board-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .grid-container {
-      display: grid;
-      grid-template-columns: 24px repeat(5, 72px);
-      grid-template-rows: 24px repeat(5, 72px);
-      gap: 6px;
-      user-select: none;
-    }
-
-    .grid-header-cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .board-cell {
-      width: 72px;
-      height: 72px;
-      background: white;
-      border: 2px solid #d3dcc8;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: not-allowed;
-      transition: all 0.15s ease;
-    }
-
-    .board-cell.valid-target {
-      cursor: pointer;
-      border-color: #81c784;
-      background: #f4faf2;
-    }
-
-    .board-cell.valid-target:hover {
-      background: #c8e6c9;
-      border-color: #2e7d32;
-      transform: scale(1.04);
-      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.25);
-      z-index: 2;
-    }
-
-    /* Ghost Preview on hover */
-    .board-cell.valid-target:hover::after {
-      content: attr(data-preview-icon);
-      font-size: 1.55rem;
-      opacity: 0.7;
-      pointer-events: none;
-      margin-top: 8px;
-    }
-
-    /* Live Point Delta Badge on Hover */
-    .board-cell.valid-target[data-preview-pts]:hover::before {
-      content: attr(data-preview-pts);
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1b4d2e;
-      color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 10px;
-      white-space: nowrap;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.22);
-      z-index: 15;
-      pointer-events: none;
-      animation: popBadge 0.15s ease-out;
-    }
-
-    .board-cell.valid-target.zero-delta[data-preview-pts]:hover::before {
-      background: #64748b;
-    }
-
-    @keyframes popBadge {
-      0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
-      100% { transform: translateX(-50%) scale(1); opacity: 1; }
-    }
-
-    /* Tile Pop-in Animation */
-    .board-cell.just-placed {
-      animation: tilePopIn 0.42s cubic-bezier(0.22, 1.35, 0.5, 1);
-    }
-
-    @keyframes tilePopIn {
-      0% { transform: scale(0.4) rotate(-6deg); opacity: 0.3; }
-      65% { transform: scale(1.12) rotate(2deg); }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    /* Completed Row/Col Harmony Shimmer */
-    .board-cell.harmony-complete {
-      box-shadow: inset 0 0 0 2px #f59e0b, 0 0 10px rgba(245, 158, 11, 0.25);
-    }
-
-    /* Cell Synergy Badge (bottom-right) */
-    .cell-synergy {
-      position: absolute;
-      bottom: 2px;
-      right: 3px;
-      font-size: 0.65rem;
-      line-height: 1;
-      background: rgba(255, 255, 255, 0.9);
-      padding: 1px 3px;
-      border-radius: 4px;
-      font-weight: 800;
-      color: #1b4d2e;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-    }
-
-    /* Frozen Tile (Harsh Winter Variant) */
-    .board-cell.filled.Frozen {
-      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-      border-color: #38bdf8;
-      color: #0369a1;
-    }
-
-    /* Floating Score Popup */
-    .floating-score {
-      position: absolute;
-      left: 50%;
-      top: 10%;
-      transform: translateX(-50%);
-      background: linear-gradient(135deg, #1b4d2e, #2e7d32);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 12px;
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 30;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-      animation: floatScoreUp 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes floatScoreUp {
-      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
-      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
-      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.9); }
-    }
-
-    /* Scorecard Row Pulse */
-    .score-row.score-bumped {
-      animation: scoreRowFlash 0.7s ease-out;
-    }
-
-    @keyframes scoreRowFlash {
-      0% { background-color: rgba(46, 125, 50, 0.28); transform: scale(1.02); }
-      100% { background-color: transparent; transform: scale(1); }
-    }
-
-    /* Die Role Badge & Wild Breeze Controls */
-    .die-role-tag {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 10px;
-      background: #eef5ee;
-      color: #1b4d2e;
-      border: 1px solid #c8e0cc;
-      margin-top: 2px;
-      transition: all 0.2s;
-    }
-
-    .die-role-tag.role-biome {
-      background: #e8f5e9;
-      color: #2e7d32;
-      border-color: #81c784;
-    }
-
-    .die-role-tag.role-elev {
-      background: #fff8e1;
-      color: #b45309;
-      border-color: #fcd34d;
-    }
-
-    .breeze-controls {
-      display: none;
-      gap: 4px;
-      margin-top: 3px;
-    }
-
-    .breeze-controls.visible {
-      display: flex;
-    }
-
-    .btn-breeze {
-      padding: 2px 7px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      border-radius: 5px;
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #6ee7b7;
-      cursor: pointer;
-    }
-
-    .btn-breeze:hover:not(:disabled) {
-      background: #d1fae5;
-    }
-
-    /* Option Best Delta Tag & Doubles Banner */
-    .option-best-tag {
-      margin-left: auto;
-      font-size: 0.74rem;
-      font-weight: 800;
-      background: #e8f5e9;
-      color: #1b4d2e;
-      padding: 3px 8px;
-      border-radius: 12px;
-      border: 1px solid #a5d6a7;
-      white-space: nowrap;
-    }
-
-    .doubles-badge {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fde68a;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 16px;
-      margin-bottom: 6px;
-    }
-
-    .doubles-badge.visible {
-      display: inline-flex;
-    }
-
-    /* Game Mode Selector Bar */
-    .mode-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f4f7f2;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 6px 12px;
-      flex-wrap: wrap;
-    }
-
-    .mode-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mode-pill {
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border-radius: 16px;
-      border: 1px solid #cbd5e1;
-      background: white;
-      color: #475569;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .mode-pill.active {
-      background: #1b4d2e;
-      color: white;
-      border-color: #1b4d2e;
-    }
-
-    .mode-info-tag {
-      font-size: 0.76rem;
-      color: #2e6044;
-      font-weight: 600;
-    }
-
-    /* Interactive Tutorial Coach Banner */
-    .tutorial-banner {
-      display: none;
-      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-      border: 2px solid #22c55e;
-      border-radius: 12px;
-      padding: 12px 16px;
-      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.15);
-      position: relative;
-    }
-
-    .tutorial-banner.open {
-      display: block;
-      animation: popBadge 0.25s ease-out;
-    }
-
-    .tutorial-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .tutorial-step-badge {
-      background: #15803d;
-      color: white;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 12px;
-    }
-
-    .tutorial-body {
-      font-size: 0.88rem;
-      color: #14532d;
-      line-height: 1.5;
-      margin-bottom: 10px;
-    }
-
-    .tutorial-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tutorial-spotlight {
-      box-shadow: 0 0 0 4px #22c55e, 0 0 18px rgba(34, 197, 94, 0.45) !important;
-      transition: box-shadow 0.25s ease;
-    }
-
-    /* Confetti Container */
-    .confetti-container {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 200;
-      overflow: hidden;
-    }
-
-    .confetti-piece {
-      position: absolute;
-      top: -16px;
-      width: 10px;
-      height: 14px;
-      border-radius: 2px;
-      opacity: 0.9;
-      animation: confettiFall linear forwards;
-    }
-
-    @keyframes confettiFall {
-      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-    }
-
-    .board-cell.highlight-category {
-      box-shadow: 0 0 0 4px var(--gold) !important;
-      transform: scale(1.05);
-      z-index: 3;
-    }
-
-    .board-cell.hint-target {
-      border-color: var(--gold) !important;
-      animation: pulseGold 1.2s infinite alternate;
-    }
-
-    @keyframes pulseGold {
-      0% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3); }
-      100% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.6); }
-    }
-
-    .board-cell.filled {
-      cursor: default;
-      border-width: 2px;
-    }
-
-    .board-cell.filled.Forest {
-      background: var(--c-forest-bg);
-      border-color: #a5d6a7;
-    }
-    .board-cell.filled.River {
-      background: var(--c-river-bg);
-      border-color: #90caf9;
-    }
-    .board-cell.filled.Meadow {
-      background: var(--c-meadow-bg);
-      border-color: #f48fb1;
-    }
-    .board-cell.filled.Mountain {
-      background: var(--c-mountain-bg);
-      border-color: #bcaaa4;
-    }
-
-    .cell-icon {
-      font-size: 1.8rem;
-      line-height: 1;
-    }
-
-    .cell-elev {
-      position: absolute;
-      top: 3px;
-      right: 4px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: #333;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 1px 4px;
-      border-radius: 4px;
-      border: 1px solid rgba(0,0,0,0.1);
-    }
-
-    .cell-round {
-      position: absolute;
-      bottom: 2px;
-      left: 4px;
-      font-size: 0.6rem;
-      font-weight: 600;
-      color: #777;
-    }
-
-    /* Right Column: Scorecard & Assistant */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .scorecard-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 12px;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 8px;
-    }
-
-    .scorecard-header h2 {
-      font-size: 1.25rem;
-      color: #1b4d2e;
-    }
-
-    .grand-total {
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: #1b4d2e;
-    }
-
-    .score-breakdown-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    .score-breakdown-table tr {
-      border-bottom: 1px solid #f0f2eb;
-    }
-
-    .score-breakdown-table td {
-      padding: 8px 4px;
-    }
-
-    .category-title {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-
-    .category-subtext {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-left: 22px;
-    }
-
-    .category-points {
-      text-align: right;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    /* Rank Badge */
-    .rank-box {
-      margin-top: 14px;
-      background: #fbfbf8;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .rank-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .rank-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #2e6044;
-      margin-top: 2px;
-    }
-
-    /* Rules Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-content {
-      background: white;
-      max-width: 600px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    }
-
-    .modal-content h2 {
-      color: #1b4d2e;
-      margin-bottom: 12px;
-    }
-
-    .rule-card {
-      background: #fafaf5;
-      border-left: 4px solid var(--accent);
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      border-radius: 0 8px 8px 0;
-    }
-
-    .rule-card h3 {
-      font-size: 0.95rem;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .rule-card p {
-      font-size: 0.85rem;
-      color: #444;
-      line-height: 1.4;
-    }
-
-    /* Floating notification / message banner */
-    .action-message {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: #3b5249;
-      background: #e9efe7;
-      padding: 6px 14px;
-      border-radius: 20px;
-      text-align: center;
-    }
-  </style>
+  <title>Verdant Valley 3D — Minecraft-Inspired Voxel Board Game</title>
+  <meta name="description" content="Verdant Valley 3D (翠綠之谷 3D) — A Minecraft-inspired 3D voxel roll-and-write strategy game where elevation, waterfalls, forest clusters, meadow biodiversity, and lonely peaks come alive.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%237d5836'/%3E%3Crect width='16' height='5' fill='%235ea835'/%3E%3Crect x='2' y='5' width='3' height='2' fill='%235ea835'/%3E%3Crect x='9' y='5' width='4' height='2' fill='%234c8f27'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <header>
     <div class="brand">
-      <div class="brand-icon">🌱</div>
+      <div class="brand-cube" aria-hidden="true">🌿</div>
       <div>
-        <h1 id="appTitle">Verdant Valley</h1>
-        <div class="tagline" id="appTagline">Roll-and-Write Strategy Game (16 Rounds)</div>
+        <h1 id="appTitle">Verdant Valley 3D</h1>
+        <div class="tagline" id="appTagline">Voxel Roll-and-Write Strategy Game (16 Rounds)</div>
       </div>
     </div>
     <div class="header-actions">
-      <a href="print_sheet.html" target="_blank" id="btnPrintSheet" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1.5px solid #1b4d2e; background: #eef6ed; color: #1b4d2e; font-weight: 700; font-size: 0.9rem;">🖨️ 列印實體紙</a>
-      <a href="manual.html" target="_blank" id="btnManualLink" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: white; color: var(--text-dark); font-weight: 600; font-size: 0.9rem;">📖 說明書 (Manual)</a>
-      <button id="btnTutorial" style="font-weight: 700; color: #15803d; border-color: #86efac; background: #f0fdf4;">🎓 互動教學</button>
+      <a href="classic.html" class="mc-link-btn" id="btnClassic2D">🧩 2D 經典版</a>
+      <a href="print_sheet.html" target="_blank" class="mc-link-btn accent-link" id="btnPrintSheet">🖨️ 列印實體紙</a>
+      <a href="manual.html" target="_blank" class="mc-link-btn" id="btnManualLink">📖 完整說明書</a>
+      <button id="btnTutorial">🎓 互動教學</button>
       <button id="btnSound" title="Toggle Sound">🔊</button>
-      <button id="btnLang" style="font-weight: 700; color: #1b4d2e; border-color: #a5d6a7;">🌐 繁體中文</button>
+      <button id="btnLang">🌐 English</button>
       <button id="btnRules">ℹ️ 快速規則</button>
-      <button id="btnHint">💡 AI Hint</button>
-      <button id="btnUndo" disabled>↩ Undo Move</button>
+      <button id="btnHint" class="btn-gold">💡 AI Hint</button>
+      <button id="btnUndo" disabled>↩ Undo</button>
       <button id="btnRestart">🔄 Restart</button>
     </div>
   </header>
 
   <div id="confettiContainer" class="confetti-container"></div>
 
-  <div class="game-container">
-    <!-- Left Column: Board & Controls -->
-    <div class="play-area">
+  <main class="game-layout">
+    <!-- Left Column: 3D Voxel Island Viewport & Action Hotbar -->
+    <section class="play-column">
       <!-- Interactive Step-by-Step Tutorial Coach Banner -->
       <div class="tutorial-banner" id="tutorialBanner">
         <div class="tutorial-header">
           <span class="tutorial-step-badge" id="tutorialStepBadge">🎓 新手引導 (1/4)</span>
-          <button id="btnCloseTutorial" style="padding: 2px 8px; font-size: 0.75rem; border-radius: 6px;">✕ 關閉教學</button>
+          <button id="btnCloseTutorial" style="padding: 3px 8px; font-size: 0.74rem;">✕ 關閉教學</button>
         </div>
         <div class="tutorial-body" id="tutorialBodyText">
-          歡迎來到《翠綠之谷》！點擊「🎲 擲骰子」開啟第 1 季拓荒。
+          歡迎來到《翠綠之谷 3D》！點擊「🎲 擲骰子」開啟第 1 季立體方塊拓荒。
         </div>
         <div class="tutorial-footer">
-          <span style="font-size: 0.76rem; color: #166534; font-weight: 600;" id="tutorialSubHint">💡 提示：直接跟著畫面高亮步驟操作即可自動推進教學！</span>
+          <span style="font-size: 0.76rem; color: #166534; font-weight: 700;" id="tutorialSubHint">💡 提示：直接跟著綠色發光框操作即可自動推進教學！</span>
           <div style="display: flex; gap: 6px;">
-            <button id="btnPrevTutorial" style="padding: 4px 10px; font-size: 0.78rem;">◀ 上一步</button>
-            <button id="btnNextTutorial" class="btn-primary" style="padding: 4px 12px; font-size: 0.78rem;">下一步 ▶</button>
+            <button id="btnPrevTutorial" style="padding: 4px 10px; font-size: 0.76rem;">◀ 上一步</button>
+            <button id="btnNextTutorial" class="btn-emerald" style="padding: 4px 12px; font-size: 0.76rem;">下一步 ▶</button>
           </div>
         </div>
       </div>
 
-      <!-- Game Mode / Variant Selector Bar -->
-      <div class="mode-bar" id="modeBar">
-        <div class="mode-pills">
-          <button class="mode-pill active" id="modeStandard" data-mode="standard">🌿 標準模式</button>
-          <button class="mode-pill" id="modeBreeze" data-mode="breeze">🍃 微風奇蹟 (±1)</button>
-          <button class="mode-pill" id="modeWinter" data-mode="winter">❄️ 嚴冬考驗</button>
-        </div>
-        <div class="mode-info-tag" id="modeInfoTag">經典規則 • 16 季自然拓荒</div>
-      </div>
+      <!-- 3D Minecraft Voxel Diorama Stage -->
+      <div class="viewport-frame" id="gridBoard">
+        <div id="voxelCanvasHost"></div>
+        <div id="voxelOverlay"></div>
 
-      <!-- Turn Bar -->
-      <div class="turn-bar">
-        <div class="turn-info">
-          <span id="roundNumber">Round 1 / 16</span>
-        </div>
-        <div class="round-dots" id="roundDots"></div>
-        <div class="action-message" id="statusMessage">Roll the dice to begin!</div>
-      </div>
-
-      <!-- Dice & Choice Section -->
-      <div class="card dice-section" id="diceSectionCard">
-        <div class="dice-display">
-          <div class="die-wrapper">
-            <span class="die-label" id="dieLabelA">Die A</span>
-            <div class="die" id="dieA" data-val="1">
-              <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
-              <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
-              <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
-            </div>
-            <span class="die-role-tag role-biome" id="dieRoleA">地貌 Biome</span>
-            <div class="breeze-controls" id="breezeControlsA">
-              <button class="btn-breeze" id="btnBreezeAMinus" title="Wild Breeze -1">-1</button>
-              <button class="btn-breeze" id="btnBreezeAPlus" title="Wild Breeze +1">+1</button>
-            </div>
+        <!-- Top-Left Viewport HUD: Turn Progress & Modes -->
+        <div class="hud-top-left">
+          <div class="mc-dark-bar turn-hud">
+            <span class="round-text" id="roundNumber">Round 1 / 16</span>
+            <div class="round-dots" id="roundDots"></div>
           </div>
+          <div class="mode-pills-hud" id="modeBar">
+            <button class="mode-pill active" id="modeStandard" data-mode="standard">🌿 標準模式</button>
+            <button class="mode-pill" id="modeBreeze" data-mode="breeze">🍃 微風奇蹟 (±1)</button>
+            <button class="mode-pill" id="modeWinter" data-mode="winter">❄️ 嚴冬考驗</button>
+          </div>
+          <div class="mode-info-chip" id="modeInfoTag">經典規則 • 16 季自然拓荒</div>
+        </div>
 
-          <button id="btnRoll" class="btn-primary" style="padding: 12px 24px; font-size: 1.05rem;">
-            🎲 Roll Dice
-          </button>
-
-          <div class="die-wrapper">
-            <span class="die-label" id="dieLabelB">Die B</span>
-            <div class="die" id="dieB" data-val="1">
-              <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
-              <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
-              <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
-            </div>
-            <span class="die-role-tag role-elev" id="dieRoleB">海拔 Elev #</span>
-            <div class="breeze-controls" id="breezeControlsB">
-              <button class="btn-breeze" id="btnBreezeBMinus" title="Wild Breeze -1">-1</button>
-              <button class="btn-breeze" id="btnBreezeBPlus" title="Wild Breeze +1">+1</button>
-            </div>
+        <!-- Top-Right Viewport HUD: 3D Camera Controls -->
+        <div class="hud-top-right">
+          <div class="cam-btn-row">
+            <button class="cam-btn" id="btnCamIso" title="Isometric 3D View">🧊 <span id="camIsoLbl">立體</span></button>
+            <button class="cam-btn" id="btnCamTop" title="Top-Down View (T)">🗺️ <span id="camTopLbl">俯視</span></button>
+            <button class="cam-btn" id="btnCamRot" title="Rotate 90° (Q/E)">🔄 90°</button>
+            <button class="cam-btn active-toggle" id="btnToggleLabels" title="Toggle Elevation Badges">🏷️</button>
           </div>
         </div>
 
-        <div class="options-title" id="optionsTitle">Select your Biome & Elevation Assignment</div>
-        <div class="doubles-badge" id="doublesBadge">✨ 雙倍相同點數！兩種指派結果相同 (Doubles!)</div>
-        <div class="options-container" id="optionsContainer">
-          <div class="option-card" id="optCardA">
-            <span class="badge-icon" id="optIconA">🌲</span>
-            <div class="option-details">
-              <span class="option-biome" id="optBiomeA">Forest</span>
-              <span class="option-elev" id="optElevA">Elevation 5</span>
+        <!-- Bottom Center Status Strip inside Viewport -->
+        <div class="mc-dark-bar hud-bottom-status" id="statusMessage">Roll the dice to begin!</div>
+      </div>
+
+      <!-- Minecraft Action Hotbar: Dice + Option A/B Slots -->
+      <div class="mc-panel hotbar-panel" id="diceSectionCard">
+        <div class="hotbar-row">
+          <div class="dice-group">
+            <div class="die-wrapper">
+              <span class="die-label" id="dieLabelA">Die A</span>
+              <div class="die" id="dieA" data-val="1">
+                <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+                <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+                <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+              </div>
+              <span class="die-role-tag role-biome" id="dieRoleA">🗺️ 地貌</span>
+              <div class="breeze-controls" id="breezeControlsA">
+                <button class="btn-breeze" id="btnBreezeAMinus" title="Wild Breeze -1">-1</button>
+                <button class="btn-breeze" id="btnBreezeAPlus" title="Wild Breeze +1">+1</button>
+              </div>
             </div>
-            <span class="option-best-tag" id="optBestA">+0 pts</span>
+
+            <button id="btnRoll" class="btn-emerald" style="padding: 12px 18px; font-size: 0.98rem;">
+              🎲 Roll Dice
+            </button>
+
+            <div class="die-wrapper">
+              <span class="die-label" id="dieLabelB">Die B</span>
+              <div class="die" id="dieB" data-val="1">
+                <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+                <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+                <span class="pip p7"></span><span class="pip p8"></span><span class="pip p9"></span>
+              </div>
+              <span class="die-role-tag role-elev" id="dieRoleB">⛰️ 海拔 #</span>
+              <div class="breeze-controls" id="breezeControlsB">
+                <button class="btn-breeze" id="btnBreezeBMinus" title="Wild Breeze -1">-1</button>
+                <button class="btn-breeze" id="btnBreezeBPlus" title="Wild Breeze +1">+1</button>
+              </div>
+            </div>
           </div>
-          <div class="option-card" id="optCardB">
-            <span class="badge-icon" id="optIconB">🌸</span>
-            <div class="option-details">
-              <span class="option-biome" id="optBiomeB">Meadow</span>
-              <span class="option-elev" id="optElevB">Elevation 2</span>
+
+          <div class="options-column">
+            <div class="options-header-row">
+              <span class="options-title" id="optionsTitle">Select your Biome & Elevation Assignment</span>
+              <span class="doubles-badge" id="doublesBadge">✨ Doubles!</span>
             </div>
-            <span class="option-best-tag" id="optBestB">+0 pts</span>
+            <div class="options-container" id="optionsContainer">
+              <div class="option-card selected" id="optCardA">
+                <span class="slot-key">1</span>
+                <span class="badge-icon" id="optIconA">🌲</span>
+                <div class="option-details">
+                  <span class="option-biome" id="optBiomeA">Forest</span>
+                  <span class="option-elev" id="optElevA">Elevation 1</span>
+                  <div class="elev-stack-bar" id="optStackA"></div>
+                </div>
+                <span class="option-best-tag" id="optBestA">+0</span>
+              </div>
+              <div class="option-card" id="optCardB">
+                <span class="slot-key">2</span>
+                <span class="badge-icon" id="optIconB">🌲</span>
+                <div class="option-details">
+                  <span class="option-biome" id="optBiomeB">Forest</span>
+                  <span class="option-elev" id="optElevB">Elevation 1</span>
+                  <div class="elev-stack-bar" id="optStackB"></div>
+                </div>
+                <span class="option-best-tag" id="optBestB">+0</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- 5x5 Map Grid -->
-      <div class="card board-wrapper">
-        <div class="grid-container" id="gridBoard">
-          <!-- Coordinates & 25 cells populated by JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Column: Live Scorecard -->
-    <div class="sidebar">
-      <div class="card">
+    <!-- Right Column: Live Scorecard & 3D Visual Mechanics Guide -->
+    <aside class="sidebar">
+      <div class="mc-panel">
         <div class="scorecard-header">
           <h2 id="scorecardHeading">Live Scorecard</h2>
           <div class="grand-total" id="scoreTotal">0</div>
@@ -1071,7 +177,7 @@
             <tr class="score-row" data-biome="River">
               <td>
                 <div class="category-title" id="riverTitleEl">💧 River Networks</div>
-                <div class="category-subtext" id="riverSubtext">+2 if linked, +2 per flora neighbor</div>
+                <div class="category-subtext" id="riverSubtext">+2 linked, +2 downhill flow, +2 per flora</div>
               </td>
               <td class="category-points" id="scoreRiver">0</td>
             </tr>
@@ -1105,61 +211,59 @@
         </div>
       </div>
 
-      <div class="card" style="font-size: 0.84rem; color: #555; line-height: 1.5;" id="strategyCard">
-        <h3 style="font-size: 0.95rem; color: #1b4d2e; margin-bottom: 6px;" id="strategyHeading">Quick Strategy Tips</h3>
-        <p id="tip1">• <strong>Round 1:</strong> You may place anywhere. A central plot leaves more adjacent options!</p>
-        <p style="margin-top: 4px;" id="tip2">• <strong>Adjacency:</strong> Every placement from Round 2 onward must touch an existing tile.</p>
-        <p style="margin-top: 4px;" id="tip3">• <strong>Rivers + Flora:</strong> Rivers flourish when bordering Forests and Meadows.</p>
-        <p style="margin-top: 4px;" id="tip4">• <strong>Lonely Mountains:</strong> Place high-elevation mountains away from other mountains for the +4 peak bonus!</p>
+      <div class="mc-panel visual-legend-card" id="strategyCard">
+        <h3 id="strategyHeading">3D Visual Mechanics Guide</h3>
+        <div class="legend-item">
+          <span class="legend-badge">🧱</span>
+          <div id="tip1"><strong>Block Height (1–6):</strong> Taller columns equal higher elevation. Drag to orbit & scroll to zoom!</div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge">🌊</span>
+          <div id="tip2"><strong>3D Waterfalls:</strong> Rivers touching a Mountain or higher River burst into a cascading waterfall (+2 Downhill) & sprout reeds next to Forests/Meadows (+2 each).</div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge">👑</span>
+          <div id="tip3"><strong>Golden Summit Crown:</strong> Isolated Elevation 5–6 Mountains shine with a gold beacon (+4 Lonely Peak). Red hover beams warn if you'll break one!</div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-badge">🦋</span>
+          <div id="tip4"><strong>Living Ecosystems:</strong> Connected Forests fuse canopies; Meadows bloom color-coded flowers & butterflies for each unique neighbor; full lines ignite gold Harmony rails (+4)!</div>
+        </div>
       </div>
-    </div>
-  </div>
+    </aside>
+  </main>
 
   <!-- Rules Modal -->
   <div class="modal-overlay" id="rulesModal">
     <div class="modal-content">
       <h2 id="rulesTitleEl">📖 How to Play Verdant Valley</h2>
-      <p style="margin-bottom: 14px; font-size: 0.9rem; color: #555;" id="rulesIntroEl">
-        You are planning an uncharted valley landscape over 16 seasons. Roll two dice, assign one to a Biome and one to its Elevation, and expand your territory!
+      <p style="margin-bottom: 12px; font-size: 0.88rem; color: #4a4439;" id="rulesIntroEl">
+        You are sculpting a 3D voxel valley over 16 seasons. Roll two dice, assign one to a Biome and one to its Elevation height, and expand your territory!
       </p>
 
       <div class="rule-card">
         <h3 id="rule1TitleEl">🎲 1. Dice Allocation</h3>
-        <p id="rule1TextEl">Each turn you roll two dice. Choose which die is the <strong>Biome</strong> and which is the <strong>Elevation</strong> (1–6):<br>
-        • <strong>1 or 2:</strong> 🌲 Forest<br>
-        • <strong>3 or 4:</strong> 💧 River<br>
-        • <strong>5:</strong> 🌸 Meadow<br>
-        • <strong>6:</strong> ⛰️ Mountain</p>
+        <p id="rule1TextEl"></p>
       </div>
 
       <div class="rule-card">
         <h3 id="rule2TitleEl">📍 2. Placement Rules</h3>
-        <p id="rule2TextEl">• <strong>Turn 1:</strong> Place in any of the 25 plots.<br>
-        • <strong>Turns 2–16:</strong> Must place in an empty plot directly adjacent (Up, Down, Left, Right) to any previously filled plot.<br>
-        • After 16 rounds, exactly 9 plots will remain untouched wilderness.</p>
+        <p id="rule2TextEl"></p>
       </div>
 
       <div class="rule-card">
         <h3 id="rule3TitleEl">🏆 3. Scoring Breakdown</h3>
-        <p id="rule3TextEl">• <strong>🌲 Forest:</strong> Group contiguous trees together! 2 Forests = 4 pts; 3 Forests = 8 pts; 4 Forests = 13 pts (+3 for each additional).<br>
-        • <strong>💧 River:</strong> Scores 2 pts if touching another River tile, PLUS 2 bonus pts for each neighboring Forest or Meadow.<br>
-        • <strong>🌸 Meadow:</strong> Biodiversity bonus! Scores 3 pts for each unique neighboring biome type (Forest, River, Mountain).<br>
-        • <strong>⛰️ Mountain:</strong> Scores its elevation number directly (1–6). If elevation is 5 or 6 and it has NO adjacent mountains, score +4 Lonely Peak bonus.<br>
-        • <strong>📐 Harmony:</strong> Score 4 bonus pts for every completely filled row or column (5 tiles in a line).</p>
+        <p id="rule3TextEl"></p>
       </div>
 
       <div class="rule-card">
         <h3 id="rule4TitleEl">🎖️ Ranks</h3>
-        <p id="rule4TextEl">• Under 65 pts: Novice Sprout 🌱<br>
-        • 65–79 pts: Valley Caretaker 🌿<br>
-        • 80–94 pts: Master Landscape Architect 🌲<br>
-        • 95–109 pts: Grand Naturalist 🏆<br>
-        • 110+ pts: Legendary Guardian of the Valley 👑</p>
+        <p id="rule4TextEl"></p>
       </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
-        <a href="manual.html" target="_blank" id="rulesManualLink" style="font-size: 0.9rem; color: var(--accent); font-weight: 700; text-decoration: underline;">📖 查看完整官方說明書與圖解 (Official Rulebook)</a>
-        <button id="btnCloseRules" class="btn-primary">Got it, let's play!</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 8px;">
+        <a href="manual.html" target="_blank" id="rulesManualLink" style="font-size: 0.86rem; color: #166534; font-weight: 800; text-decoration: underline;">📖 查看完整官方說明書與圖解 (Official Rulebook)</a>
+        <button id="btnCloseRules" class="btn-emerald">Got it, let's play!</button>
       </div>
     </div>
   </div>
@@ -1167,30 +271,32 @@
   <!-- End Game Celebration Modal -->
   <div class="modal-overlay" id="endGameModal">
     <div class="modal-content" style="text-align: center; max-width: 500px;">
-      <div style="font-size: 3.5rem; margin-bottom: 8px;">🎉</div>
-      <h2 style="font-size: 1.8rem; color: #1b4d2e; margin-bottom: 4px;" id="endTitleEl">Expedition Completed!</h2>
-      <p style="color: #666; font-size: 0.95rem; margin-bottom: 16px;" id="endSubtitleEl">All 16 seasons have passed and your valley thrives.</p>
+      <div style="font-size: 3.2rem; margin-bottom: 6px;">🏆</div>
+      <h2 style="font-size: 1.65rem; color: #1b4d2e; margin-bottom: 4px;" id="endTitleEl">Expedition Completed!</h2>
+      <p style="color: #5d574b; font-size: 0.9rem; margin-bottom: 14px;" id="endSubtitleEl">All 16 seasons have passed and your voxel valley thrives.</p>
 
-      <div style="background: #eef6ed; border: 2px solid #cce4ca; border-radius: 12px; padding: 18px; margin-bottom: 18px;">
-        <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: #2e6044; letter-spacing: 0.5px;" id="finalScoreLabelEl">Final Valley Score</div>
-        <div style="font-size: 3.2rem; font-weight: 900; color: #1b4d2e; line-height: 1.1;" id="modalFinalScore">0</div>
-        <div style="font-size: 1.25rem; font-weight: 800; color: var(--accent); margin-top: 6px;" id="modalFinalRank">Novice Sprout 🌱</div>
+      <div style="background: #e6f6e9; border: 3px solid #2e8b3c; border-radius: 6px; padding: 16px; margin-bottom: 14px;">
+        <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 800; color: #166534; letter-spacing: 0.5px;" id="finalScoreLabelEl">Final Valley Score</div>
+        <div style="font-size: 3rem; font-weight: 900; color: #14532d; line-height: 1.1;" id="modalFinalScore">0</div>
+        <div style="font-size: 1.15rem; font-weight: 900; color: #1d5e27; margin-top: 4px;" id="modalFinalRank">Novice Sprout 🌱</div>
       </div>
 
-      <div id="modalScoreSummary" style="background: #fafaf5; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; margin-bottom: 20px; font-size: 0.9rem; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-        <!-- Filled by JS -->
-      </div>
+      <div id="modalScoreSummary" style="background: #fffdf8; border: 2px solid #cfc7b2; border-radius: 5px; padding: 10px; margin-bottom: 16px; font-size: 0.88rem; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;"></div>
 
       <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-        <button id="btnPlayAgain" class="btn-primary" style="padding: 10px 18px; font-size: 0.95rem;">🌱 Play New Expedition</button>
-        <button id="btnUndoEndModal" style="padding: 10px 14px; font-size: 0.9rem;">↩ Undo Last Move</button>
-        <button id="btnCloseEndModal" style="padding: 10px 14px; font-size: 0.9rem;">Close & Inspect Valley</button>
+        <button id="btnPlayAgain" class="btn-emerald" style="padding: 9px 16px; font-size: 0.92rem;">🌱 Play New Expedition</button>
+        <button id="btnUndoEndModal" style="padding: 9px 12px; font-size: 0.88rem;">↩ Undo Last Move</button>
+        <button id="btnCloseEndModal" style="padding: 9px 12px; font-size: 0.88rem;">Close & Inspect 3D Valley</button>
       </div>
     </div>
   </div>
 
+  <!-- Local Three.js + Procedural Minecraft Voxel Engine (loaded before main engine script) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="voxel3d.js"></script>
+
   <script>
-    // Audio synthesizer using Web Audio API
+    // Minecraft-Inspired Procedural Web Audio Synthesizer
     class SoundFX {
       constructor() {
         this.ctx = null;
@@ -1211,33 +317,49 @@
         for (let i = 0; i < 4; i++) {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(140 + Math.random() * 80, now + i * 0.08);
-          gain.gain.setValueAtTime(0.2, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.06);
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(160 + Math.random() * 110, now + i * 0.075);
+          gain.gain.setValueAtTime(0.14, now + i * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.075 + 0.055);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.06);
+          osc.start(now + i * 0.075);
+          osc.stop(now + i * 0.075 + 0.055);
         }
       }
-      playPlace(bonusPts = 0) {
+      playPlace(bonusPts = 0, biome = 'Forest') {
         if (this.muted) return;
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
+
+        // Tactile block-place thud
+        const thud = this.ctx.createOscillator();
+        const thudGain = this.ctx.createGain();
+        thud.type = biome === 'Mountain' ? 'square' : 'triangle';
+        const thudFreq = biome === 'Mountain' ? 190 : biome === 'River' ? 320 : 145;
+        thud.frequency.setValueAtTime(thudFreq, now);
+        thud.frequency.exponentialRampToValueAtTime(thudFreq * 0.55, now + 0.09);
+        thudGain.gain.setValueAtTime(0.22, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+        thud.connect(thudGain);
+        thudGain.connect(this.ctx.destination);
+        thud.start(now);
+        thud.stop(now + 0.09);
+
+        // Reward XP chime proportional to score delta
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        const baseFreq = 440 + Math.min(bonusPts * 25, 300);
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.8, now + 0.14);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+        const baseFreq = 440 + Math.min(Math.max(0, bonusPts) * 26, 320);
+        osc.frequency.setValueAtTime(baseFreq, now + 0.04);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.17);
+        gain.gain.setValueAtTime(0.18, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.14);
+        osc.start(now + 0.04);
+        osc.stop(now + 0.18);
       }
       playUndo() {
         if (this.muted) return;
@@ -1247,32 +369,32 @@
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, now);
-        osc.frequency.exponentialRampToValueAtTime(300, now + 0.15);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.15);
+        osc.stop(now + 0.14);
       }
       playFanfare() {
         if (this.muted) return;
         this.init();
         if (!this.ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.50];
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
         notes.forEach((freq, idx) => {
-          const now = this.ctx.currentTime + idx * 0.12;
+          const now = this.ctx.currentTime + idx * 0.11;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.3, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.34);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.35);
+          osc.stop(now + 0.34);
         });
       }
     }
@@ -1286,8 +408,9 @@
     // Internationalization (i18n)
     const TRANSLATIONS = {
       en: {
-        appTitle: "Verdant Valley",
-        appTagline: "Roll-and-Write Strategy Game (16 Rounds)",
+        appTitle: "Verdant Valley 3D",
+        appTagline: "Minecraft-Inspired Voxel Strategy Game (16 Rounds)",
+        btnClassic2D: "🧩 Classic 2D",
         btnPrintSheet: "🖨️ Print Sheet",
         btnManualLink: "📖 Rulebook",
         rulesManualLink: "📖 View Full Illustrated Rulebook (Manual)",
@@ -1295,42 +418,44 @@
         btnLang: "🌐 繁體中文",
         btnRules: "ℹ️ Quick Rules",
         btnHint: "💡 AI Hint",
-        btnUndo: "↩ Undo Move",
+        btnUndo: "↩ Undo",
         btnRestart: "🔄 Restart",
+        camIsoLbl: "Iso",
+        camTopLbl: "Top",
         roundLabel: (r, max) => `Round ${r} / ${max}`,
-        statusInitial: "Roll the dice to begin!",
-        statusRolled: "Choose Option A or B, then hover & click an adjacent green plot!",
+        statusInitial: "Roll the dice to sculpt your 3D voxel valley! (Drag to orbit)",
+        statusRolled: "Pick Option 1 or 2 below, hover any green glowing plot to preview synergies, and click to build!",
         statusNextRound: "Roll the dice for the next season!",
         statusUndone: "Move undone. Choose your placement!",
-        statusFinished: (score, rank) => `🎉 Game Finished! Final Score: ${score} pts (${rank})`,
-        statusHint: (opt, r, c, pts) => `💡 AI suggests Option ${opt} at Row ${r}, Col ${c} (${pts >= 0 ? '+' + pts : pts} pts)!`,
+        statusFinished: (score, rank) => `🎉 Valley Complete! Final Score: ${score} pts (${rank})`,
+        statusHint: (opt, r, c, pts) => `💡 AI Beacon suggests Option ${opt} at Row ${r}, Col ${c} (${pts >= 0 ? '+' + pts : pts} pts)!`,
         statusPreview: (r, c, delta, details) => `📍 Preview (R${r}, ${c}): ${delta >= 0 ? '+' + delta : delta} pts ${details}`,
         statusBreezeUsed: (dieName, val) => `🍃 Wild Breeze used! ${dieName} adjusted to ${val}.`,
-        statusWinterSpawn: (r, c) => `❄️ Harsh Winter! A frozen glacier blocked Row ${r}, Col ${c}!`,
+        statusWinterSpawn: (r, c) => `❄️ Harsh Winter! A blue-ice glacier dropped onto Row ${r}, Col ${c}!`,
         dieA: "Die A",
         dieB: "Die B",
         roleBiome: "🗺️ Biome",
-        roleElev: "⛰️ Elev #",
-        doublesText: "✨ Doubles Rolled! Both assignments give the same tile.",
-        bestDeltaTag: (pts) => `Best +${pts} pts`,
+        roleElev: "⛰️ Height #",
+        doublesText: "✨ Doubles! Same tile for both",
+        bestDeltaTag: (pts) => `Best +${pts}`,
         modeStandard: "🌿 Standard",
         modeBreeze: "🍃 Wild Breeze (±1)",
         modeWinter: "❄️ Harsh Winter",
         modeInfo_standard: "Classic Rules • 16 Seasons",
-        modeInfo_breeze: (left) => `Wild Breeze: ${left}x ±1 die pip adjustment remaining`,
-        modeInfo_winter: "Harsh Winter: Round 9 spawns a frozen obstacle tile (❄️)",
-        tutStepBadge: (s) => `🎓 Interactive Guide (Step ${s}/4)`,
-        tutClose: "✕ Close Guide",
+        modeInfo_breeze: (left) => `Wild Breeze: ${left}x ±1 die pip adjustment left`,
+        modeInfo_winter: "Harsh Winter: Round 9 drops a frozen glacier block (❄️)",
+        tutStepBadge: (s) => `🎓 3D Guide (Step ${s}/4)`,
+        tutClose: "✕ Close",
         tutPrev: "◀ Prev",
         tutNext: "Next ▶",
         tutSubHint: "💡 Tip: Follow the glowing green highlight or click Next!",
-        tutStep1: "<strong>Step 1 — Roll the Dice:</strong> Click <strong>🎲 Roll Dice</strong> (or press Space). Each of the 16 seasons uses 2 six-sided dice.",
-        tutStep2: "<strong>Step 2 — Assign Biome & Elevation:</strong> One die chooses the <strong>Biome</strong> (1-2 🌲Forest, 3-4 💧River, 5 🌸Meadow, 6 ⛰️Mountain) and the other sets its <strong>Elevation (1–6)</strong>. Click Option A or B to compare!",
-        tutStep3: "<strong>Step 3 — Hover to Preview Points & Place:</strong> Hover over any green valid plot on the 5×5 map to see a live <strong>+Points preview</strong>! Round 1 can go anywhere; Rounds 2–16 must touch an existing tile.",
-        tutStep4: "<strong>Step 4 — Why Elevation & Synergies Matter:</strong> ⛰️ Mountains score their Elevation (+4 Lonely Peak if 5–6 & isolated), and 💧 Rivers score <strong>+2 Downhill Flow (🌊)</strong> when touching a Mountain or higher-elevation River!",
+        tutStep1: "<strong>Step 1 — Roll the Dice:</strong> Click <strong>🎲 Roll Dice</strong> (or press Space). Each of the 16 seasons rolls 2 dice to sculpt your floating voxel valley.",
+        tutStep2: "<strong>Step 2 — Assign Biome & Height (1–6):</strong> One die picks the <strong>Biome</strong> (1–2 🌲Forest, 3–4 💧River, 5 🌸Meadow, 6 ⛰️Mountain) and the other sets its <strong>3D Block Height</strong>. Click Option 1 or 2 to compare!",
+        tutStep3: "<strong>Step 3 — Hover for 3D Ghost & Synergy Beams:</strong> Hover over any glowing green plot on the 3D island to preview its exact height, <strong>synergy arc beams</strong>, and live <strong>+Points</strong> before clicking! (Drag sky to rotate camera.)",
+        tutStep4: "<strong>Step 4 — Watch Mechanics Come Alive:</strong> Rivers next to Mountains or higher Rivers create <strong>🌊 3D Waterfalls (+2)</strong>; isolated 5–6 Mountains shine with a <strong>👑 Gold Crown (+4)</strong>; connected Forests merge canopies; Meadows bloom flowers & butterflies!",
         btnRoll: "🎲 Roll Dice",
-        optionsTitle: "Select your Biome & Elevation Assignment",
-        elevationLabel: (e) => `Elevation ${e}`,
+        optionsTitle: "Choose Biome & Block Height (Keys 1 / 2)",
+        elevationLabel: (e) => `Height ${e} blocks`,
         biome_Forest: "Forest",
         biome_River: "River",
         biome_Meadow: "Meadow",
@@ -1338,43 +463,43 @@
         biome_Frozen: "Glacier",
         scorecardHeading: "Live Scorecard",
         forestTitle: "🌲 Forest Clusters",
-        forestSubtext: "Groups of 2/3/4+ (4 / 8 / 13+ pts)",
+        forestSubtext: "Connected 2/3/4+ (4 / 8 / 13+ pts)",
         riverTitle: "💧 River Networks",
-        riverSubtext: "+2 linked, +2 downhill flow, +2 per flora neighbor",
+        riverSubtext: "+2 linked, +2 waterfall, +2 per flora",
         meadowTitle: "🌸 Meadow Variety",
         meadowSubtext: "+3 per unique adjacent biome",
         mountainTitle: "⛰️ Mountain Peaks",
-        mountainSubtext: "Elevation + 4 lonely peak bonus (5+)",
+        mountainSubtext: "Height + 4 lonely crown bonus (5+)",
         harmonyTitle: "📐 Valley Harmony",
-        harmonySubtext: "+4 pts per filled row / column",
+        harmonySubtext: "+4 pts per full gold-rail row/col",
         rankLabel: "Current Valley Standing",
         rank_novice: "Novice Sprout 🌱",
         rank_caretaker: "Valley Caretaker 🌿",
         rank_architect: "Master Architect 🌲",
         rank_naturalist: "Grand Naturalist 🏆",
         rank_guardian: "Legendary Guardian 👑",
-        strategyHeading: "Quick Strategy Tips",
-        tip1: "• <strong>Round 1:</strong> You may place anywhere. A central plot leaves more adjacent options!",
-        tip2: "• <strong>Adjacency:</strong> Every placement from Round 2 onward must touch an existing tile.",
-        tip3: "• <strong>Downhill Rivers (🌊):</strong> Rivers get +2 pts when touching a Mountain or higher-elevation River, plus +2 per adjacent Forest/Meadow.",
-        tip4: "• <strong>Lonely Peaks (👑):</strong> Place 5–6 elevation mountains away from other mountains for the +4 peak bonus!",
-        rulesTitle: "📖 How to Play Verdant Valley",
-        rulesIntro: "You are planning an uncharted valley landscape over 16 seasons. Roll two dice, assign one to a Biome and one to its Elevation, and expand your territory!",
+        strategyHeading: "3D Visual Mechanics Guide",
+        tip1: "<strong>Block Height (1–6):</strong> Taller columns = higher elevation. Drag to orbit, scroll to zoom, or press <strong>T</strong> for Top-Down!",
+        tip2: "<strong>3D Waterfalls (🌊):</strong> Rivers touching a Mountain or higher River burst into a cascading waterfall (+2 Downhill) and grow reeds beside Forests/Meadows (+2 each).",
+        tip3: "<strong>Gold Summit Crown (👑):</strong> Isolated Height 5–6 Mountains shine with a gold beacon (+4 Lonely Peak). Red hover beams warn if placing another Mountain breaks it!",
+        tip4: "<strong>Living Ecosystems:</strong> Connected Forests link canopies; Meadows bloom flowers & butterflies per unique neighbor; completed lines ignite gold Harmony rails (+4)!",
+        rulesTitle: "📖 How to Play Verdant Valley 3D",
+        rulesIntro: "Sculpt a floating voxel valley over 16 seasons. Roll two dice, assign one to Biome and one to Block Height (Elevation 1–6), and expand adjacently!",
         rule1Title: "🎲 1. Dice Allocation",
-        rule1Text: "Each turn you roll two dice. Choose which die is the <strong>Biome</strong> and which is the <strong>Elevation</strong> (1–6):<br>• <strong>1 or 2:</strong> 🌲 Forest<br>• <strong>3 or 4:</strong> 💧 River<br>• <strong>5:</strong> 🌸 Meadow<br>• <strong>6:</strong> ⛰️ Mountain",
+        rule1Text: "Each turn roll two dice. Choose which die sets the <strong>Biome</strong> and which sets <strong>Elevation Height (1–6)</strong>:<br>• <strong>1 or 2:</strong> 🌲 Forest<br>• <strong>3 or 4:</strong> 💧 River<br>• <strong>5:</strong> 🌸 Meadow<br>• <strong>6:</strong> ⛰️ Mountain",
         rule2Title: "📍 2. Placement Rules",
-        rule2Text: "• <strong>Turn 1:</strong> Place in any of the 25 plots.<br>• <strong>Turns 2–16:</strong> Must place in an empty plot directly adjacent (Up, Down, Left, Right) to any previously filled plot.<br>• After 16 rounds, exactly 9 plots will remain untouched wilderness.",
+        rule2Text: "• <strong>Turn 1:</strong> Place on any of the 25 island plots.<br>• <strong>Turns 2–16:</strong> Must place on an empty plot directly adjacent (North, South, East, West) to an existing tile.<br>• Hovering shows a 3D ghost preview + live synergy beams!",
         rule3Title: "🏆 3. Scoring Breakdown",
-        rule3Text: "• <strong>🌲 Forest:</strong> Group contiguous trees together! 2 Forests = 4 pts; 3 Forests = 8 pts; 4 Forests = 13 pts (+3 for each additional).<br>• <strong>💧 River:</strong> Scores 2 pts if linked, +2 pts for downhill flow (touches a mountain or higher river), PLUS 2 pts per adjacent Forest or Meadow.<br>• <strong>🌸 Meadow:</strong> Biodiversity bonus! Scores 3 pts for each unique neighboring biome type (Forest, River, Mountain).<br>• <strong>⛰️ Mountain:</strong> Scores its elevation number directly (1–6). If elevation is 5 or 6 and it has NO adjacent mountains, score +4 Lonely Peak bonus.<br>• <strong>📐 Harmony:</strong> Score 4 bonus pts for every completely filled row or column (5 tiles in a line).",
+        rule3Text: "• <strong>🌲 Forest:</strong> Connected canopies! 2 = 4 pts; 3 = 8 pts; 4 = 13 pts (+3 each extra).<br>• <strong>💧 River:</strong> +2 if linked to a River, +2 for downhill waterfall (touches a Mountain or higher River), +2 per adjacent Forest or Meadow.<br>• <strong>🌸 Meadow:</strong> +3 for each unique adjacent biome type (Forest, River, Mountain).<br>• <strong>⛰️ Mountain:</strong> Scores its block height (1–6), plus +4 Lonely Peak crown if height 5–6 with NO adjacent Mountain.<br>• <strong>📐 Harmony:</strong> +4 per completely filled row or column (5 tiles).",
         rule4Title: "🎖️ Ranks",
         rule4Text: "• Under 65 pts: Novice Sprout 🌱<br>• 65–79 pts: Valley Caretaker 🌿<br>• 80–94 pts: Master Landscape Architect 🌲<br>• 95–109 pts: Grand Naturalist 🏆<br>• 110+ pts: Legendary Guardian of the Valley 👑",
-        btnCloseRules: "Got it, let's play!",
+        btnCloseRules: "Got it, let's build!",
         endTitle: "Expedition Completed!",
-        endSubtitle: "All 16 seasons have passed and your valley thrives.",
+        endSubtitle: "All 16 seasons have passed and your 3D voxel valley thrives.",
         finalScoreLabel: "Final Valley Score",
         btnPlayAgain: "🌱 Play New Expedition",
         btnUndoEndModal: "↩ Undo Last Move",
-        btnCloseEndModal: "Close & Inspect Valley",
+        btnCloseEndModal: "Close & Inspect 3D Valley",
         confirmRestart: "Are you sure you want to restart the valley?",
         alertHint: "Please roll the dice first to get an AI hint!",
         forestSummary: (pts) => `🌲 Forests: <strong>${pts} pts</strong>`,
@@ -1384,51 +509,54 @@
         harmonySummary: (pts) => `📐 Harmony (Lines): <strong>${pts} pts</strong>`
       },
       zh: {
-        appTitle: "翠綠之谷",
-        appTagline: "自然拓荒擲寫桌遊（共 16 季）",
+        appTitle: "翠綠之谷 3D",
+        appTagline: "Minecraft 風格立體方塊拓荒桌遊（共 16 季）",
+        btnClassic2D: "🧩 2D 經典版",
         btnPrintSheet: "🖨️ 列印實體紙本",
         btnManualLink: "📖 完整說明書",
         rulesManualLink: "📖 查看完整官方說明書與圖解 (Official Rulebook)",
         btnTutorial: "🎓 互動教學",
         btnLang: "🌐 English",
         btnRules: "ℹ️ 快速規則",
-        btnHint: "💡 AI 建議提示",
-        btnUndo: "↩ 復原上一步",
+        btnHint: "💡 AI 建議",
+        btnUndo: "↩ 復原",
         btnRestart: "🔄 重新開始",
+        camIsoLbl: "立體",
+        camTopLbl: "俯視",
         roundLabel: (r, max) => `第 ${r} / ${max} 季`,
-        statusInitial: "擲骰子以開啟拓荒！",
-        statusRolled: "選擇 A 或 B 配置，將滑鼠移至綠色地塊即可預覽得分並點擊放置！",
+        statusInitial: "擲骰子開啟 3D 方塊山谷拓荒！（按住拖曳可旋轉視角）",
+        statusRolled: "選擇下方配置 1 或 2，移至綠色發光地塊預覽 3D 連動光束並點擊建造！",
         statusNextRound: "擲骰子進入下一季！",
         statusUndone: "已復原上一步，請重新選擇配置與位置！",
         statusFinished: (score, rank) => `🎉 拓荒圓滿完成！最終得分：${score} 分（${rank}）`,
-        statusHint: (opt, r, c, pts) => `💡 AI 建議選擇配置 ${opt}，放置於第 ${r} 列、第 ${c} 行（預估 ${pts >= 0 ? '+' + pts : pts} 分）！`,
-        statusPreview: (r, c, delta, details) => `📍 放置預覽 (第${r}列, ${c}行)：總分 ${delta >= 0 ? '+' + delta : delta} 分 ${details}`,
+        statusHint: (opt, r, c, pts) => `💡 AI 光柱建議選擇配置 ${opt}，建造於第 ${r} 列、第 ${c} 行（預估 ${pts >= 0 ? '+' + pts : pts} 分）！`,
+        statusPreview: (r, c, delta, details) => `📍 建造預覽 (第${r}列, ${c}行)：總分 ${delta >= 0 ? '+' + delta : delta} 分 ${details}`,
         statusBreezeUsed: (dieName, val) => `🍃 已發動「微風奇蹟」！${dieName} 點數調整為 ${val}。`,
-        statusWinterSpawn: (r, c) => `❄️ 嚴冬降臨！第 ${r} 列、第 ${c} 行結成了冰川障礙（❄️）！`,
+        statusWinterSpawn: (r, c) => `❄️ 嚴冬降臨！第 ${r} 列、第 ${c} 行降下了藍冰冰川障礙（❄️）！`,
         dieA: "骰子 A",
         dieB: "骰子 B",
         roleBiome: "🗺️ 決定地貌",
-        roleElev: "⛰️ 決定海拔 #",
-        doublesText: "✨ 雙倍相同點數！兩種指派組合結果相同",
+        roleElev: "⛰️ 決定高度 #",
+        doublesText: "✨ 雙倍相同點數！兩種指派結果相同",
         bestDeltaTag: (pts) => `最高 +${pts} 分`,
         modeStandard: "🌿 標準模式",
         modeBreeze: "🍃 微風奇蹟 (±1)",
         modeWinter: "❄️ 嚴冬考驗",
         modeInfo_standard: "經典規則 • 16 季自然拓荒",
         modeInfo_breeze: (left) => `微風奇蹟：整局可微調骰子 ±1 點（剩餘 ${left} 次）`,
-        modeInfo_winter: "嚴冬考驗：第 9 季開始時將生成 1 格冰川路障（❄️）",
-        tutStepBadge: (s) => `🎓 互動新手教學 (步驟 ${s}/4)`,
+        modeInfo_winter: "嚴冬考驗：第 9 季將降下 1 格藍冰冰川路障（❄️）",
+        tutStepBadge: (s) => `🎓 3D 互動新手教學 (${s}/4)`,
         tutClose: "✕ 關閉教學",
         tutPrev: "◀ 上一步",
         tutNext: "下一步 ▶",
-        tutSubHint: "💡 提示：直接跟著綠色發光框操作，或點擊「下一步」瀏覽！",
-        tutStep1: "<strong>步驟 1 — 擲出雙骰：</strong>點擊下方「<strong>🎲 擲骰子</strong>」（或按空白鍵）。遊戲共進行 16 個季節，每季皆由擲兩顆六面骰開始。",
-        tutStep2: "<strong>步驟 2 — 自由指派地貌與海拔：</strong>一顆骰子決定<strong>地貌種類</strong>（1-2 🌲森林、3-4 💧河流、5 🌸草甸、6 ⛰️山巒），另一顆決定其<strong>海拔高度 (1–6)</strong>。點擊「選項 A」或「選項 B」可比較兩種組合的最高得分！",
-        tutStep3: "<strong>步驟 3 — 滑鼠懸停預覽分數並放置：</strong>將滑鼠移到 5×5 地圖的綠色高亮格子上，會即時顯示<strong>「+幾分」預覽</strong>！第 1 季可放任意格；第 2–16 季須與已有地塊上下左右相鄰。",
-        tutStep4: "<strong>步驟 4 — 海拔高度與生態共鳴秘訣：</strong>為什麼海拔數字 (#1–6) 很重要？<br>① ⛰️ <strong>山巒</strong>直接獲得海拔分數（5–6 級且四周無其他山巒再加 <strong>+4 孤峰獎 👑</strong>）；<br>② 💧 <strong>河流</strong>若緊鄰山巒或海拔更高的河流，可獲得 <strong>+2 順流加分 🌊</strong>！",
+        tutSubHint: "💡 提示：直接跟著綠色發光框操作，或拖曳畫面旋轉 3D 島嶼！",
+        tutStep1: "<strong>步驟 1 — 擲出雙骰：</strong>點擊下方「<strong>🎲 擲骰子</strong>」（或按空白鍵）。共進行 16 個季節，每季擲兩顆骰子來堆疊你的立體方塊山谷。",
+        tutStep2: "<strong>步驟 2 — 指派地貌與方塊高度 (1–6)：</strong>一顆骰子決定<strong>地貌種類</strong>（1–2 🌲森林、3–4 💧河流、5 🌸草甸、6 ⛰️山巒），另一顆決定<strong>真實立體高度</strong>！點擊快捷欄 1 或 2 比較得分。",
+        tutStep3: "<strong>步驟 3 — 懸停預覽 3D 虛影與連動光束：</strong>滑鼠移至島上綠色發光格子，會浮現<strong>立體半透明預覽方塊、鄰居連動光弧</strong>與即時<strong>+幾分</strong>！按住空白處拖曳即可自由旋轉 3D 視角。",
+        tutStep4: "<strong>步驟 4 — 一眼看懂 3D 生態機制：</strong>💧河流緊鄰山巒或更高河流會形成<strong>🌊 立體瀑布 (+2 順流)</strong>；⛰️海拔 5–6 孤立山峰會亮起<strong>👑 黃金皇冠光柱 (+4 孤峰)</strong>；🌲相連森林樹冠相融；🌸草甸依鄰居開出多彩花朵與蝴蝶！",
         btnRoll: "🎲 擲骰子",
-        optionsTitle: "選擇地貌與海拔組合（點擊切換 A / B）",
-        elevationLabel: (e) => `海拔 ${e}`,
+        optionsTitle: "選擇地貌與方塊高度組合（快捷鍵 1 / 2）",
+        elevationLabel: (e) => `高度 ${e} 層方塊`,
         biome_Forest: "森林",
         biome_River: "河流",
         biome_Meadow: "草甸",
@@ -1438,41 +566,41 @@
         forestTitle: "🌲 森林聚落",
         forestSubtext: "相連 2/3/4+ 格（得 4 / 8 / 13+ 分）",
         riverTitle: "💧 河流網絡",
-        riverSubtext: "相連 +2 分，順流 +2 分，相鄰林草每格 +2 分",
+        riverSubtext: "相連 +2，瀑布順流 +2，林草河岸各 +2",
         meadowTitle: "🌸 生態多樣草甸",
-        meadowSubtext: "每相鄰 1 種不同地貌類型得 3 分",
+        meadowSubtext: "每相鄰 1 種不同地貌得 3 分",
         mountainTitle: "⛰️ 山巒巔峰",
-        mountainSubtext: "得海拔分數；5-6 級無相鄰山巒得獨峰 +4 分",
+        mountainSubtext: "得高度分；5–6 級孤峰皇冠 +4 分",
         harmonyTitle: "📐 山谷和諧獎勵",
-        harmonySubtext: "完全填滿任一行或任一列，每條 +4 分",
+        harmonySubtext: "填滿任一行/列亮起黃金軌道 +4 分",
         rankLabel: "當前山谷評級",
         rank_novice: "初生幼芽 🌱",
         rank_caretaker: "山谷守護者 🌿",
         rank_architect: "大師級景觀師 🌲",
         rank_naturalist: "傳奇自然學者 🏆",
         rank_guardian: "山谷守護神 👑",
-        strategyHeading: "快速拓荒提示",
-        tip1: "• <strong>第 1 季：</strong> 可自由放置於 25 格任一處。佔據中心能為後續拓展保留更多相鄰位置！",
-        tip2: "• <strong>相鄰規則：</strong> 從第 2 季開始，新地塊必須與至少一個已有地塊上下左右相鄰。",
-        tip3: "• <strong>順流與滋養 (🌊)：</strong> 河流緊鄰山巒或更高海拔河流得 +2 順流分，緊鄰森林與草甸每格再 +2 分。",
-        tip4: "• <strong>孤立高峰 (👑)：</strong> 將 5-6 級高山單獨放置（周圍無其他山巒），可獲得 +4 分獨峰獎勵！",
-        rulesTitle: "📖 翠綠之谷 遊戲規則與計分",
-        rulesIntro: "在 16 個季節中規劃未知的山谷景觀。每輪擲出兩顆骰子，分別指定為「地貌」與「海拔」，逐步拓荒你的自然領地！",
+        strategyHeading: "3D 視覺機制一眼看懂",
+        tip1: "<strong>真實方塊高度 (1–6)：</strong>柱體越高海拔越高。拖曳旋轉、滾輪縮放，按 <strong>T</strong> 可一鍵切換俯視圖！",
+        tip2: "<strong>3D 順流瀑布 (🌊)：</strong>河流緊鄰山巒或更高河流會傾瀉動態瀑布（+2 順流）；鄰接森林/草甸會長出翠綠甘蔗與睡蓮（各 +2）。",
+        tip3: "<strong>黃金孤峰皇冠 (👑)：</strong>高度 5–6 且周圍無其他山巒時，雪峰頂端會浮現黃金皇冠光柱（+4）；懸停破壞時會顯示紅色警示光弧！",
+        tip4: "<strong>活生生的生態系：</strong>森林相連會融合成濃密樹冠；草甸會依不同鄰居開出對應花朵與蝴蝶；滿行/滿列會點亮黃金和諧軌道（+4）！",
+        rulesTitle: "📖 翠綠之谷 3D 遊戲規則與計分",
+        rulesIntro: "在 16 個季節中雕塑一座漂浮的立體方塊山谷。每輪擲出兩顆骰子，自由指定為「地貌」與「海拔高度（1–6 層方塊）」，逐步相鄰拓荒！",
         rule1Title: "🎲 1. 骰子分配",
-        rule1Text: "每輪擲兩顆骰子。自由決定哪一顆是<strong>地貌</strong>、哪一顆是<strong>海拔</strong>（1–6）：<br>• <strong>1 或 2：</strong> 🌲 森林<br>• <strong>3 或 4：</strong> 💧 河流<br>• <strong>5：</strong> 🌸 草甸<br>• <strong>6：</strong> ⛰️ 山巒",
+        rule1Text: "每輪擲兩顆骰子。自由決定哪一顆是<strong>地貌</strong>、哪一顆是<strong>海拔高度</strong>（1–6）：<br>• <strong>1 或 2：</strong> 🌲 森林<br>• <strong>3 或 4：</strong> 💧 河流<br>• <strong>5：</strong> 🌸 草甸<br>• <strong>6：</strong> ⛰️ 山巒",
         rule2Title: "📍 2. 放置規則",
-        rule2Text: "• <strong>第 1 季：</strong> 可放置於 25 格任一處。<br>• <strong>第 2–16 季：</strong> 必須放置於與已有地塊上下左右正交相鄰的空格中。<br>• 16 季結束後，將留下 9 格未開發的原生荒野。",
+        rule2Text: "• <strong>第 1 季：</strong> 可放置於 25 格任一處。<br>• <strong>第 2–16 季：</strong> 必須放置於與已有地塊上下左右正交相鄰的綠色發光空格中。<br>• 滑鼠移上格子即顯示 3D 半透明虛影、連動光弧與精確增減分！",
         rule3Title: "🏆 3. 計分方式",
-        rule3Text: "• <strong>🌲 森林：</strong> 連成群落！相連 2 格 = 4 分；3 格 = 8 分；4 格 = 13 分（之後每多一格 +3 分）。<br>• <strong>💧 河流：</strong> 與其他河流相連得 2 分；順流而下（四鄰有山巒或更高海拔河流）得 +2 分；四周每有一格森林或草甸額外 +2 分。<br>• <strong>🌸 草甸：</strong> 生態多樣性！四周每有一種不同地貌類型（森林、河流、山巒）得 3 分。<br>• <strong>⛰️ 山巒：</strong> 直接得該格海拔分數（1–6）。若海拔為 5 或 6 且四周無其他山巒，額外得 +4 分獨峰獎勵。<br>• <strong>📐 山谷和諧：</strong> 每完全填滿一行或一列（滿 5 格），每條獲得 +4 分加分。",
+        rule3Text: "• <strong>🌲 森林：</strong> 連成群落！相連 2 格 = 4 分；3 格 = 8 分；4 格 = 13 分（之後每多一格 +3 分）。<br>• <strong>💧 河流：</strong> 與其他河流相連得 2 分；順流瀑布（四鄰有山巒或更高海拔河流）得 +2 分；四周每有一格森林或草甸額外 +2 分。<br>• <strong>🌸 草甸：</strong> 生態多樣性！四周每有一種不同地貌類型（森林、河流、山巒）得 3 分。<br>• <strong>⛰️ 山巒：</strong> 直接得該格海拔高度分數（1–6）。若高度為 5 或 6 且四周無其他山巒，額外得 +4 分孤峰皇冠獎勵。<br>• <strong>📐 山谷和諧：</strong> 每完全填滿一行或一列（滿 5 格），每條獲得 +4 分加分。",
         rule4Title: "🎖️ 評級標準",
         rule4Text: "• 65 分以下：初生幼芽 🌱<br>• 65–79 分：山谷守護者 🌿<br>• 80–94 分：大師級景觀師 🌲<br>• 95–109 分：傳奇自然學者 🏆<br>• 110 分以上：山谷守護神 👑",
-        btnCloseRules: "明白了，開始遊玩！",
+        btnCloseRules: "明白了，開始建造！",
         endTitle: "山谷拓荒圓滿完成！",
-        endSubtitle: "16 個季節皆已度過，你的山谷生機盎然！",
+        endSubtitle: "16 個季節皆已度過，你的 3D 方塊山谷生機盎然！",
         finalScoreLabel: "最終山谷總分",
         btnPlayAgain: "🌱 開啟全新探索",
         btnUndoEndModal: "↩ 悔棋最後一步",
-        btnCloseEndModal: "關閉並檢視山谷地貌",
+        btnCloseEndModal: "關閉並欣賞 3D 山谷",
         confirmRestart: "確定要重新開始拓荒山谷嗎？",
         alertHint: "請先擲骰子，才能為你計算 AI 建議！",
         forestSummary: (pts) => `🌲 森林聚落：<strong>${pts} 分</strong>`,
@@ -1489,7 +617,7 @@
       if (savedLang && (savedLang === 'en' || savedLang === 'zh')) {
         currentLang = savedLang;
       }
-    } catch(e) {}
+    } catch (e) {}
 
     function t(key, ...args) {
       const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -1504,10 +632,10 @@
       3: { name: 'River', icon: '💧', color: 'var(--c-river)' },
       4: { name: 'River', icon: '💧', color: 'var(--c-river)' },
       5: { name: 'Meadow', icon: '🌸', color: 'var(--c-meadow)' },
-      6: { name: 'Mountain', icon: '⛰️', color: 'var(--c-mountain)' },
+      6: { name: 'Mountain', icon: '⛰️', color: 'var(--c-mountain)' }
     };
 
-    // State
+    // Core Game State
     let round = 1;
     let dieValA = 1;
     let dieValB = 1;
@@ -1521,12 +649,17 @@
     // Game Mode & Tutorial State
     let gameMode = 'standard'; // 'standard' | 'breeze' | 'winter'
     let breezeTokens = 0;
-    let breezeUsedThisTurn = null; // { die: 'A'|'B', delta: 1|-1 }
+    let breezeUsedThisTurn = null;
     let tutorialActive = false;
     let tutorialStep = 1;
     let lastScoreBreakdown = { forest: 0, river: 0, meadow: 0, mountain: 0, harmony: 0, total: 0 };
 
-    // Elements
+    // 3D Scene Handle (null in headless Node vm tests)
+    let scene3d = null;
+    let labelsVisible = true;
+
+    // DOM Elements
+    const btnClassic2D = document.getElementById('btnClassic2D');
     const btnPrintSheet = document.getElementById('btnPrintSheet');
     const btnManualLink = document.getElementById('btnManualLink');
     const rulesManualLink = document.getElementById('rulesManualLink');
@@ -1536,6 +669,8 @@
     const appTitle = document.getElementById('appTitle');
     const appTagline = document.getElementById('appTagline');
     const gridBoard = document.getElementById('gridBoard');
+    const voxelCanvasHost = document.getElementById('voxelCanvasHost');
+    const voxelOverlay = document.getElementById('voxelOverlay');
     const roundNumber = document.getElementById('roundNumber');
     const roundDots = document.getElementById('roundDots');
     const statusMessage = document.getElementById('statusMessage');
@@ -1553,6 +688,13 @@
     const btnCloseRules = document.getElementById('btnCloseRules');
     const rulesModal = document.getElementById('rulesModal');
     const confettiContainer = document.getElementById('confettiContainer');
+
+    const btnCamIso = document.getElementById('btnCamIso');
+    const btnCamTop = document.getElementById('btnCamTop');
+    const btnCamRot = document.getElementById('btnCamRot');
+    const btnToggleLabels = document.getElementById('btnToggleLabels');
+    const camIsoLbl = document.getElementById('camIsoLbl');
+    const camTopLbl = document.getElementById('camTopLbl');
 
     const tutorialBanner = document.getElementById('tutorialBanner');
     const tutorialStepBadge = document.getElementById('tutorialStepBadge');
@@ -1584,6 +726,8 @@
     const optBiomeB = document.getElementById('optBiomeB');
     const optElevA = document.getElementById('optElevA');
     const optElevB = document.getElementById('optElevB');
+    const optStackA = document.getElementById('optStackA');
+    const optStackB = document.getElementById('optStackB');
     const optBestA = document.getElementById('optBestA');
     const optBestB = document.getElementById('optBestB');
 
@@ -1635,7 +779,17 @@
     const btnUndoEndModal = document.getElementById('btnUndoEndModal');
     const btnCloseEndModal = document.getElementById('btnCloseEndModal');
 
+    function renderElevStackBar(container, elev) {
+      if (!container) return;
+      let html = '';
+      for (let i = 1; i <= 6; i++) {
+        html += `<span class="elev-pip${i <= elev ? ' on' : ''}"></span>`;
+      }
+      container.innerHTML = html;
+    }
+
     function applyLanguage() {
+      if (btnClassic2D) btnClassic2D.innerText = t('btnClassic2D');
       if (btnPrintSheet) btnPrintSheet.innerText = t('btnPrintSheet');
       if (btnManualLink) btnManualLink.innerText = t('btnManualLink');
       if (rulesManualLink) rulesManualLink.innerText = t('rulesManualLink');
@@ -1647,6 +801,8 @@
       if (btnHint) btnHint.innerText = t('btnHint');
       if (btnUndo) btnUndo.innerText = t('btnUndo');
       if (btnRestart) btnRestart.innerText = t('btnRestart');
+      if (camIsoLbl) camIsoLbl.innerText = t('camIsoLbl');
+      if (camTopLbl) camTopLbl.innerText = t('camTopLbl');
 
       if (modeStandard) modeStandard.innerText = t('modeStandard');
       if (modeBreeze) modeBreeze.innerText = t('modeBreeze');
@@ -1697,6 +853,8 @@
       if (btnUndoEndModal) btnUndoEndModal.innerText = t('btnUndoEndModal');
       if (btnCloseEndModal) btnCloseEndModal.innerText = t('btnCloseEndModal');
 
+      if (scene3d) scene3d.setLanguage(currentLang);
+
       updateTutorialUI();
       updateTurnDisplay();
       updateOptionCards();
@@ -1713,16 +871,27 @@
 
     function toggleLanguage() {
       currentLang = currentLang === 'zh' ? 'en' : 'zh';
-      try { localStorage.setItem('vv_lang', currentLang); } catch(e) {}
+      try { localStorage.setItem('vv_lang', currentLang); } catch (e) {}
       applyLanguage();
     }
     if (btnLang) btnLang.addEventListener('click', toggleLanguage);
 
-    // Sound Toggle
     if (btnSound) {
       btnSound.addEventListener('click', () => {
         sound.muted = !sound.muted;
         btnSound.innerText = sound.muted ? '🔇' : '🔊';
+      });
+    }
+
+    // Camera Controls
+    if (btnCamIso) btnCamIso.addEventListener('click', () => { if (scene3d) scene3d.setCameraPreset('iso'); });
+    if (btnCamTop) btnCamTop.addEventListener('click', () => { if (scene3d) scene3d.setCameraPreset('top'); });
+    if (btnCamRot) btnCamRot.addEventListener('click', () => { if (scene3d) scene3d.setCameraPreset('rotate90'); });
+    if (btnToggleLabels) {
+      btnToggleLabels.addEventListener('click', () => {
+        labelsVisible = !labelsVisible;
+        btnToggleLabels.classList.toggle('active-toggle', labelsVisible);
+        if (scene3d) scene3d.setLabelsVisible(labelsVisible);
       });
     }
 
@@ -1738,7 +907,7 @@
       tutorialActive = false;
       if (tutorialBanner) tutorialBanner.classList.remove('open');
       clearTutorialSpotlights();
-      try { localStorage.setItem('vv_tutorial_seen', '1'); } catch(e) {}
+      try { localStorage.setItem('vv_tutorial_seen', '1'); } catch (e) {}
     }
 
     function clearTutorialSpotlights() {
@@ -1759,9 +928,7 @@
         btnNextTutorial.innerText = tutorialStep >= 4 ? t('tutClose') : t('tutNext');
       }
       if (tutorialSubHint) tutorialSubHint.innerText = t('tutSubHint');
-      if (tutorialBodyText) {
-        tutorialBodyText.innerHTML = t(`tutStep${tutorialStep}`);
-      }
+      if (tutorialBodyText) tutorialBodyText.innerHTML = t(`tutStep${tutorialStep}`);
 
       clearTutorialSpotlights();
       if (!tutorialActive) return;
@@ -1838,7 +1005,7 @@
       }
       breezeTokens--;
       breezeUsedThisTurn = { die, delta };
-      sound.playPlace(4);
+      sound.playPlace(4, 'Meadow');
       updateModeUI();
       updateOptionCards();
       updateGridHighlights();
@@ -1853,55 +1020,36 @@
     if (btnBreezeBMinus) btnBreezeBMinus.addEventListener('click', () => adjustDieWithBreeze('B', -1));
     if (btnBreezeBPlus) btnBreezeBPlus.addEventListener('click', () => adjustDieWithBreeze('B', 1));
 
-    // Initialize Grid UI
+    // Initialize Round Dots & 3D Diorama
     function initGridUI() {
-      gridBoard.innerHTML = '';
-
-      // Top corner empty
-      const emptyCorner = document.createElement('div');
-      emptyCorner.className = 'grid-header-cell';
-      gridBoard.appendChild(emptyCorner);
-
-      // Col headers (A-E)
-      const cols = ['A', 'B', 'C', 'D', 'E'];
-      for (let c = 0; c < GRID_SIZE; c++) {
-        const header = document.createElement('div');
-        header.className = 'grid-header-cell';
-        header.innerText = cols[c];
-        gridBoard.appendChild(header);
-      }
-
-      // Rows
-      for (let r = 0; r < GRID_SIZE; r++) {
-        const rowHeader = document.createElement('div');
-        rowHeader.className = 'grid-header-cell';
-        rowHeader.innerText = (r + 1).toString();
-        gridBoard.appendChild(rowHeader);
-
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'board-cell';
-          cell.id = `cell-${r}-${c}`;
-          cell.dataset.r = r;
-          cell.dataset.c = c;
-          cell.addEventListener('click', () => handleCellClick(r, c));
-          cell.addEventListener('mouseenter', () => handleCellHover(r, c));
-          cell.addEventListener('mouseleave', () => handleCellLeave());
-          gridBoard.appendChild(cell);
+      if (roundDots) {
+        roundDots.innerHTML = '';
+        for (let i = 1; i <= MAX_ROUNDS; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'dot' + (i === 1 ? ' current' : '');
+          dot.id = `dot-${i}`;
+          roundDots.appendChild(dot);
         }
       }
 
-      // Init round dots
-      roundDots.innerHTML = '';
-      for (let i = 1; i <= MAX_ROUNDS; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'dot' + (i === 1 ? ' current' : '');
-        dot.id = `dot-${i}`;
-        roundDots.appendChild(dot);
+      if (!scene3d && typeof window !== 'undefined' && window.VoxelValley3D && voxelCanvasHost) {
+        scene3d = window.VoxelValley3D.create(voxelCanvasHost, voxelOverlay, {
+          onClickCell: (r, c) => handleCellClick(r, c),
+          onHoverCell: (r, c) => handleCellHover(r, c),
+          onLeaveCell: () => handleCellLeave(),
+          simulateDelta: (r, c, biome, elev) => simulatePlacementDelta(r, c, biome, elev),
+          getSynergyBadge: (r, c) => getCellSynergyBadge(r, c)
+        });
+        scene3d.setLanguage(currentLang);
+      }
+
+      if (scene3d) {
+        scene3d.syncGrid(grid);
+        scene3d.setHintSpot(null);
       }
     }
 
-    // Neighbors helper
+    // Orthogonal Neighbors
     function getNeighbors(r, c) {
       const neighbors = [];
       const deltas = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -1915,7 +1063,7 @@
       return neighbors;
     }
 
-    // Get list of valid spots
+    // Valid Placement Spots
     function getValidSpots() {
       if (history.length === 0) {
         const spots = [];
@@ -1939,11 +1087,10 @@
           }
         }
       }
-
       return Array.from(validSet).map(s => s.split(',').map(Number));
     }
 
-    // Compute exact point delta if placing {biome, elevation} at (r, c)
+    // Exact Point Delta Simulation
     function simulatePlacementDelta(r, c, biome, elevation) {
       if (grid[r][c] !== null) return { delta: 0, breakdownDelta: {} };
       const before = calculateScore();
@@ -1963,9 +1110,6 @@
 
     function handleCellHover(r, c) {
       if (!hasRolled || gameEnded || grid[r][c] !== null) return;
-      const cellEl = document.getElementById(`cell-${r}-${c}`);
-      if (!cellEl || !cellEl.classList.contains('valid-target')) return;
-
       const opts = getOptions();
       const chosen = opts[selectedOptionIndex];
       const sim = simulatePlacementDelta(r, c, chosen.biome, chosen.elevation);
@@ -1986,32 +1130,13 @@
       }
     }
 
-    // Update Valid Cell Highlights & Live Hover Point Previews
     function updateGridHighlights() {
       const opts = getOptions();
       const chosen = opts[selectedOptionIndex];
+      const validSpots = (!hasRolled || gameEnded) ? [] : getValidSpots();
 
-      document.querySelectorAll('.board-cell').forEach(cell => {
-        cell.classList.remove('valid-target', 'hint-target', 'zero-delta');
-        cell.removeAttribute('data-preview-icon');
-        cell.removeAttribute('data-preview-pts');
-      });
-
-      if (!hasRolled || gameEnded) return;
-
-      const validSpots = getValidSpots();
-      for (const [r, c] of validSpots) {
-        const cellEl = document.getElementById(`cell-${r}-${c}`);
-        if (cellEl) {
-          cellEl.classList.add('valid-target');
-          cellEl.setAttribute('data-preview-icon', `${chosen.icon} ${chosen.elevation}`);
-          const sim = simulatePlacementDelta(r, c, chosen.biome, chosen.elevation);
-          const ptsLabel = currentLang === 'zh'
-            ? `${sim.delta >= 0 ? '+' + sim.delta : sim.delta} 分`
-            : `${sim.delta >= 0 ? '+' + sim.delta : sim.delta} pts`;
-          cellEl.setAttribute('data-preview-pts', ptsLabel);
-          if (sim.delta <= 0) cellEl.classList.add('zero-delta');
-        }
+      if (scene3d) {
+        scene3d.setValidState(validSpots, chosen, hasRolled, gameEnded);
       }
     }
 
@@ -2024,8 +1149,8 @@
       dieBEl.classList.add('rolling');
       btnRoll.disabled = true;
       breezeUsedThisTurn = null;
+      if (scene3d) scene3d.setHintSpot(null);
 
-      // In browser environment, cycle random faces visually during tumble
       let tumbleTimer = null;
       if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function' && typeof setInterval === 'function') {
         isRolling = true;
@@ -2062,11 +1187,10 @@
       }, 360);
     }
 
-    // Get Current Options based on Dice
+    // Options from Dice
     function getOptions() {
       const bA = BIOME_MAP[dieValA];
       const bB = BIOME_MAP[dieValB];
-
       return [
         { biome: bA.name, icon: bA.icon, elevation: dieValB },
         { biome: bB.name, icon: bB.icon, elevation: dieValA }
@@ -2089,10 +1213,12 @@
       optIconA.innerText = opts[0].icon;
       optBiomeA.innerText = t(`biome_${opts[0].biome}`);
       optElevA.innerText = t('elevationLabel', opts[0].elevation);
+      renderElevStackBar(optStackA, opts[0].elevation);
 
       optIconB.innerText = opts[1].icon;
       optBiomeB.innerText = t(`biome_${opts[1].biome}`);
       optElevB.innerText = t('elevationLabel', opts[1].elevation);
+      renderElevStackBar(optStackB, opts[1].elevation);
 
       if (optBestA) optBestA.innerText = t('bestDeltaTag', getBestOptionDelta(opts[0]));
       if (optBestB) optBestB.innerText = t('bestDeltaTag', getBestOptionDelta(opts[1]));
@@ -2107,7 +1233,6 @@
       optCardA.classList.toggle('selected', index === 0);
       optCardB.classList.toggle('selected', index === 1);
 
-      // Update role badges under Die A & Die B
       if (dieRoleA && dieRoleB) {
         if (index === 0) {
           dieRoleA.innerText = t('roleBiome');
@@ -2133,32 +1258,10 @@
     optCardA.addEventListener('click', () => selectOption(0));
     optCardB.addEventListener('click', () => selectOption(1));
 
-    // Spawn Floating Score Popup on Cell
-    function spawnFloatingScore(r, c, delta, sim) {
-      const cellEl = document.getElementById(`cell-${r}-${c}`);
-      if (!cellEl || typeof document.createElement !== 'function') return;
-
-      const tags = [];
-      if (delta > 0) {
-        tags.push(currentLang === 'zh' ? `+${delta} 分!` : `+${delta} pts!`);
-      }
-      if (sim.harmony > 0) tags.push(currentLang === 'zh' ? '📐 和諧連線!' : '📐 Line Complete!');
-
-      if (tags.length === 0) return;
-
-      const badge = document.createElement('div');
-      badge.className = 'floating-score';
-      badge.innerText = tags.join(' ');
-      cellEl.appendChild(badge);
-      setTimeout(() => {
-        if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
-      }, 1350);
-    }
-
-    // Celebrate with Confetti
+    // Confetti Burst
     function triggerConfetti(count = 28) {
       if (!confettiContainer || typeof document.createElement !== 'function') return;
-      const colors = ['#2e7d32', '#0288d1', '#d81b60', '#f59e0b', '#10b981', '#8b5cf6'];
+      const colors = ['#2e8b3c', '#0288d1', '#ec4899', '#f59e0b', '#4ade80', '#38bdf8'];
       for (let i = 0; i < count; i++) {
         const piece = document.createElement('div');
         piece.className = 'confetti-piece';
@@ -2173,7 +1276,7 @@
       }
     }
 
-    // Handle Cell Click
+    // Handle Cell Placement
     function handleCellClick(r, c) {
       if (!hasRolled || gameEnded) return;
       if (grid[r][c] !== null) return;
@@ -2186,7 +1289,6 @@
       const chosen = opts[selectedOptionIndex];
       const sim = simulatePlacementDelta(r, c, chosen.biome, chosen.elevation);
 
-      // Place
       grid[r][c] = { biome: chosen.biome, elevation: chosen.elevation };
       const historyEntry = {
         r, c,
@@ -2201,32 +1303,31 @@
       };
       history.push(historyEntry);
 
-      sound.playPlace(sim.delta);
+      sound.playPlace(sim.delta, chosen.biome);
 
-      // Harsh Winter Variant: At the end of Round 8 (transition to Round 9), spawn 1 frozen obstacle
+      // Harsh Winter Variant: Spawn 1 frozen glacier after Round 8
       if (gameMode === 'winter' && round === 8) {
         const adjSpots = getValidSpots();
         if (adjSpots.length > 0) {
           const [wr, wc] = adjSpots[Math.floor(Math.random() * adjSpots.length)];
           grid[wr][wc] = { biome: 'Frozen', elevation: 0 };
           historyEntry.winterSpawn = { r: wr, c: wc };
-          renderCell(wr, wc, true);
         }
       }
 
-      // Render cell & refresh all synergy badges on the board
-      renderCell(r, c, true);
-      refreshAllCellSynergies();
-      spawnFloatingScore(r, c, sim.delta, sim);
+      if (scene3d) {
+        scene3d.clearHoverPreview();
+        scene3d.setHintSpot(null);
+        scene3d.syncGrid(grid, { animateCell: { r, c } });
+        scene3d.spawnFloatingScore(r, c, sim.delta, sim);
+      }
 
       if (sim.harmony > 0) {
         triggerConfetti(18);
       }
 
-      // Check scoring
       updateScores(true);
 
-      // Next turn or game over
       hasRolled = false;
       breezeUsedThisTurn = null;
       btnUndo.disabled = false;
@@ -2280,66 +1381,18 @@
       return '';
     }
 
-    function refreshAllCellSynergies() {
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          if (grid[r][c]) renderCell(r, c, false);
-        }
-      }
-    }
-
-    function renderCell(r, c, animate = false) {
-      const cellEl = document.getElementById(`cell-${r}-${c}`);
-      if (!cellEl) return;
-      const data = grid[r][c];
-      if (!data) {
-        cellEl.className = 'board-cell';
-        cellEl.innerHTML = '';
-        return;
-      }
-
-      if (data.biome === 'Frozen') {
-        cellEl.className = `board-cell filled Frozen${animate ? ' just-placed' : ''}`;
-        cellEl.innerHTML = `
-          <span class="cell-elev">❄️</span>
-          <span class="cell-icon">🧊</span>
-          <span class="cell-round">W8</span>
-        `;
-        return;
-      }
-
-      const icon = data.biome === 'Forest' ? '🌲' : data.biome === 'River' ? '💧' : data.biome === 'Meadow' ? '🌸' : '⛰️';
-      const rowFull = grid[r].every(x => x !== null && x.biome !== 'Frozen');
-      const colFull = grid.every(rowX => rowX[c] !== null && rowX[c].biome !== 'Frozen');
-      const harmonyClass = (rowFull || colFull) ? ' harmony-complete' : '';
-      const animClass = animate ? ' just-placed' : '';
-      const synergy = getCellSynergyBadge(r, c);
-
-      cellEl.className = `board-cell filled ${data.biome}${harmonyClass}${animClass}`;
-      cellEl.innerHTML = `
-        <span class="cell-elev">${data.elevation}</span>
-        <span class="cell-icon">${icon}</span>
-        <span class="cell-round">R${history.find(h => h.r === r && h.c === c)?.round || ''}</span>
-        ${synergy ? `<span class="cell-synergy">${synergy}</span>` : ''}
-      `;
-    }
-
     function updateTurnDisplay() {
       roundNumber.innerText = t('roundLabel', round, MAX_ROUNDS);
       for (let i = 1; i <= MAX_ROUNDS; i++) {
         const dot = document.getElementById(`dot-${i}`);
         if (!dot) continue;
-        if (i < round) {
-          dot.className = 'dot filled';
-        } else if (i === round) {
-          dot.className = 'dot current';
-        } else {
-          dot.className = 'dot';
-        }
+        if (i < round) dot.className = 'dot filled';
+        else if (i === round) dot.className = 'dot current';
+        else dot.className = 'dot';
       }
     }
 
-    // Scoring Engine
+    // Scoring Engine (100% Rule-Identical with Official Paper Sheet)
     function calculateScore() {
       const breakdown = {
         forest: 0,
@@ -2490,7 +1543,7 @@
       lastScoreBreakdown = b;
     }
 
-    // Undo Last Move (Supports undoing even on Round 16 after game end!)
+    // Undo Last Move (Supports undoing even after Round 16!)
     function undoMove() {
       if (history.length === 0) return;
       if (gameEnded) {
@@ -2500,18 +1553,19 @@
 
       const last = history.pop();
       grid[last.r][last.c] = null;
-      renderCell(last.r, last.c);
 
       if (last.winterSpawn) {
         grid[last.winterSpawn.r][last.winterSpawn.c] = null;
-        renderCell(last.winterSpawn.r, last.winterSpawn.c);
       }
 
       if (last.breezeUsed) {
         breezeTokens++;
       }
 
-      refreshAllCellSynergies();
+      if (scene3d) {
+        scene3d.setHintSpot(null);
+        scene3d.syncGrid(grid);
+      }
 
       round = last.round;
       dieValA = last.dieValA;
@@ -2533,7 +1587,7 @@
       statusMessage.innerText = t('statusUndone');
     }
 
-    // AI Hint / Suggestion
+    // AI Hint / Golden 3D Beacon Suggestion
     function showHint() {
       if (!hasRolled || gameEnded) {
         alert(t('alertHint'));
@@ -2568,12 +1622,16 @@
 
       if (bestMove) {
         selectOption(bestMove.optIdx);
-        document.querySelectorAll('.board-cell').forEach(c => c.classList.remove('hint-target'));
-        const targetCell = document.getElementById(`cell-${bestMove.r}-${bestMove.c}`);
-        if (targetCell) {
-          targetCell.classList.add('hint-target');
-          statusMessage.innerText = t('statusHint', bestMove.optIdx === 0 ? 'A' : 'B', bestMove.r + 1, ['A','B','C','D','E'][bestMove.c], bestMove.delta);
+        if (scene3d) {
+          scene3d.setHintSpot({ r: bestMove.r, c: bestMove.c });
         }
+        statusMessage.innerText = t(
+          'statusHint',
+          bestMove.optIdx === 0 ? 'A' : 'B',
+          bestMove.r + 1,
+          ['A', 'B', 'C', 'D', 'E'][bestMove.c],
+          bestMove.delta
+        );
       }
     }
 
@@ -2595,35 +1653,24 @@
         <div>${t('riverSummary', breakdown.river)}</div>
         <div>${t('meadowSummary', breakdown.meadow)}</div>
         <div>${t('mountainSummary', breakdown.mountain)}</div>
-        <div style="grid-column: span 2; border-top: 1px dashed #ccc; padding-top: 6px;">${t('harmonySummary', breakdown.harmony)}</div>
+        <div style="grid-column: span 2; border-top: 1px dashed #b8af98; padding-top: 6px;">${t('harmonySummary', breakdown.harmony)}</div>
       `;
 
       setTimeout(() => {
         endGameModal.classList.add('open');
-      }, 400);
+      }, 450);
     }
 
-    // Category row hover highlight
+    // Scorecard Row Hover -> Elevate & Highlight Matching 3D Blocks!
     document.querySelectorAll('.score-row').forEach(row => {
       row.addEventListener('mouseenter', () => {
+        if (!scene3d) return;
         const biome = row.dataset.biome;
-        const cat = row.dataset.category;
-        document.querySelectorAll('.board-cell').forEach(cell => {
-          if (biome && cell.classList.contains(biome)) {
-            cell.classList.add('highlight-category');
-          } else if (cat === 'Harmony') {
-            const r = parseInt(cell.dataset.r);
-            const c = parseInt(cell.dataset.c);
-            if (!isNaN(r) && !isNaN(c)) {
-              const rowFull = grid[r].every(x => x !== null && x.biome !== 'Frozen');
-              const colFull = grid.every(rowX => rowX[c] !== null && rowX[c].biome !== 'Frozen');
-              if (rowFull || colFull) cell.classList.add('highlight-category');
-            }
-          }
-        });
+        const category = row.dataset.category;
+        scene3d.setCategoryHighlight({ biome, category });
       });
       row.addEventListener('mouseleave', () => {
-        document.querySelectorAll('.board-cell').forEach(cell => cell.classList.remove('highlight-category'));
+        if (scene3d) scene3d.setCategoryHighlight(null);
       });
     });
 
@@ -2643,22 +1690,22 @@
         if (!btnUndo.disabled) undoMove();
       } else if (e.key === 'h' || e.key === 'H') {
         if (!btnHint.disabled) showHint();
+      } else if (e.key === 't' || e.key === 'T') {
+        if (scene3d) scene3d.setCameraPreset('top');
+      } else if (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E') {
+        if (scene3d) scene3d.setCameraPreset('rotate90');
       }
     });
 
-    // End modal events
+    // Modal Events
     btnPlayAgain.addEventListener('click', () => {
       endGameModal.classList.remove('open');
       restartGame(true);
     });
     if (btnUndoEndModal) {
-      btnUndoEndModal.addEventListener('click', () => {
-        undoMove();
-      });
+      btnUndoEndModal.addEventListener('click', () => undoMove());
     }
-    btnCloseEndModal.addEventListener('click', () => {
-      endGameModal.classList.remove('open');
-    });
+    btnCloseEndModal.addEventListener('click', () => endGameModal.classList.remove('open'));
     endGameModal.addEventListener('click', (e) => {
       if (e.target === endGameModal) endGameModal.classList.remove('open');
     });
@@ -2707,12 +1754,11 @@
     applyLanguage();
     selectOption(0);
 
-    // Auto-open tutorial on first visit in browser
     try {
       if (typeof localStorage !== 'undefined' && !localStorage.getItem('vv_tutorial_seen')) {
         openTutorial(1);
       }
-    } catch(e) {}
+    } catch (e) {}
   </script>
 </body>
 </html>
